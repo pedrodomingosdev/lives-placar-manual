@@ -703,17 +703,21 @@ body {
 #media-showcase {
     display: none;
     width: 640px;
-    height: 360px;
-    background: #000;
+    background: transparent;
+    border: none;
     border-radius: 14px;
-    border: 2px solid #9333ea;
     overflow: hidden;
     align-items: center;
     justify-content: center;
     cursor: pointer;
 }
 #media-showcase.show { display: flex; }
-#media-showcase img { max-width: 100%; max-height: 100%; object-fit: contain; }
+#media-showcase img {
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    display: block;
+}
 
 /* =========================================================
    CARD DESFILE NA AVENIDA - MODO CARNAVAL
@@ -781,4 +785,11 @@ body {
     font-weight: 800;
     color: #94a3b8;
     text-transform: uppercase;
+}
+
+.btn-topo.crono-estourado {
+    background: #dc2626 !important;
+    border-color: #f87171 !important;
+    color: #fff !important;
+    animation: pulseLive 1s infinite;
 }

@@ -149,6 +149,7 @@ let cidadeCarnaval = localStorage.getItem('carnaval_cidade_ativa') || 'sp';
 let submodoCarnaval = localStorage.getItem('carnaval_submodo') || 'desfile';
 let quesitoCarnavalIdx = parseInt(localStorage.getItem('carnaval_quesito_idx') || '0', 10);
 let carnavalVisaoGeral = localStorage.getItem('carnaval_visao_geral') === 'true';
+let cronoDesfile = JSON.parse(localStorage.getItem('carnaval_crono_desfile') || '{"rodando":false,"inicioTs":0,"acumuladoMs":0}');
 let escolaAtivaCarnaval = null;
 let itens = [];
 
@@ -250,7 +251,7 @@ function obterEstadoCopa() {
 }
 
 // =========================================================================
-// HELPERS CARNAVAL (DESFILE NA AVENIDA + APURAÇÃO 4 JURADOS)
+// HELPERS CARNAVAL (DESFILE NA AVENIDA + CRONÔMETRO + APURAÇÃO 4 JURADOS)
 // =========================================================================
 function obterEstadoCarnaval(cid) {
     const chave = `placar_dados_carnaval_v2_${cid}`;
@@ -328,6 +329,55 @@ function selecionarEscolaAvenida(nome) {
         document.getElementById('inp-proximas-avenida').value = proximas ? `A seguir: ${proximas}` : 'Última escola da noite';
     }
     salvarDados();
+}
+
+function formatarTempoCrono(msTotal) {
+    const segTotal = Math.floor(msTotal / 1000);
+    const min = Math.floor(segTotal / 60);
+    const seg = segTotal % 60;
+    return `${String(min).padStart(2, '0')}:${String(seg).padStart(2, '0')}`;
+}
+
+function obterMsCronoAtual() {
+    if (cronoDesfile.rodando) {
+        return cronoDesfile.acumuladoMs + (Date.now() - cronoDesfile.inicioTs);
+    }
+    return cronoDesfile.acumuladoMs;
+}
+
+function salvarEstadoCrono() {
+    localStorage.setItem('carnaval_crono_desfile', JSON.stringify(cronoDesfile));
+    atualizarDisplayCronoCtrl();
+    salvarDados();
+}
+
+function iniciarCronometroDesfile() {
+    if (!cronoDesfile.rodando) {
+        cronoDesfile.rodando = true;
+        cronoDesfile.inicioTs = Date.now();
+        salvarEstadoCrono();
+    }
+}
+
+function pausarCronometroDesfile() {
+    if (cronoDesfile.rodando) {
+        cronoDesfile.acumuladoMs += (Date.now() - cronoDesfile.inicioTs);
+        cronoDesfile.rodando = false;
+        salvarEstadoCrono();
+    }
+}
+
+function zerarCronometroDesfile() {
+    cronoDesfile = { rodando: false, inicioTs: 0, acumuladoMs: 0 };
+    salvarEstadoCrono();
+}
+
+function atualizarDisplayCronoCtrl() {
+    const el = document.getElementById('display-crono-ctrl');
+    if (el) {
+        const limiteMin = (cidadeCarnaval === 'sp') ? 65 : 80;
+        el.innerText = `${formatarTempoCrono(obterMsCronoAtual())} / ${limiteMin}:00`;
+    }
 }
 
 function trocarQuesitoCarnaval(idx) {
@@ -440,6 +490,8 @@ function renderizarEscolasCarnaval() {
             cfgCidade.escolas.map((esc, i) => `<option value="${esc}">${i + 1}ª • ${esc}</option>`).join('');
         if (cfgCidade.escolas.includes(valorAtual)) selEscolaAv.value = valorAtual;
     }
+
+    atualizarDisplayCronoCtrl();
 
     if (isDesfile) return;
 
@@ -827,11 +879,12 @@ function salvarDados(alertaExtra = null) {
             const statusAv = (document.getElementById('inp-status-avenida')?.value || 'NA AVENIDA AGORA').trim();
             const tempoAv = (document.getElementById('inp-tempo-avenida')?.value || '').trim();
             const proximasAv = (document.getElementById('inp-proximas-avenida')?.value || '').trim();
+            const limiteMin = (cidadeCarnaval === 'sp') ? 65 : 80;
 
             const payloadDesfile = {
                 modo: 'carnaval',
                 tema: 'carnaval',
-                btnLista: "DESFILE",
+                btnLista: `⏱️ ${formatarTempoCrono(obterMsCronoAtual())}`,
                 titulo: cfgCidade.titulo,
                 subtitulo: statusAv.toUpperCase(),
                 carnavalDesfile: {
@@ -839,7 +892,9 @@ function salvarDados(alertaExtra = null) {
                     enredo: enredo,
                     status: statusAv,
                     tempo: tempoAv,
-                    proximas: proximasAv
+                    proximas: proximasAv,
+                    limiteMin: limiteMin,
+                    crono: cronoDesfile
                 },
                 mostrarPorcentagem: false,
                 mostrarDinamica: false,
@@ -1038,8 +1093,22 @@ function renderizar() {
 
     document.getElementById('txt-titulo').innerText = dados.titulo || "AO VIVO";
     document.getElementById('txt-subtitulo').innerText = dados.subtitulo || "";
+
     const btnCasaEl = document.getElementById('btn-casa');
-    if (btnCasaEl) btnCasaEl.innerText = dados.btnLista || "LISTA";
+    if (btnCasaEl) {
+        if (dados.modo === 'carnaval' && dados.carnavalDesfile && dados.carnavalDesfile.crono) {
+            const c = dados.carnavalDesfile.crono;
+            const ms = c.rodando ? (c.acumuladoMs + (Date.now() - c.inicioTs)) : c.acumuladoMs;
+            const minAtual = Math.floor(ms / 60000);
+            const estourou = minAtual >= (dados.carnavalDesfile.limiteMin || 65);
+            btnCasaEl.innerText = `⏱️ ${formatarTempoCrono(ms)}`;
+            btnCasaEl.classList.toggle('crono-estourado', estourou);
+            btnCasaEl.classList.toggle('ativa', c.rodando && !estourou);
+        } else {
+            btnCasaEl.innerText = dados.btnLista || "LISTA";
+            btnCasaEl.classList.remove('crono-estourado');
+        }
+    }
 
     const dinBar = document.getElementById('dinamica-bar');
     dinBar.style.display = dados.mostrarDinamica ? 'grid' : 'none';
@@ -1311,6 +1380,7 @@ function dispararAnimacao(texto, tema, foto) {
 if (document.getElementById('sel-modo')) {
     carregarNoFormulario();
     salvarDados();
+    setInterval(atualizarDisplayCronoCtrl, 500);
 }
 
 if (document.getElementById('card-principal')) {
@@ -1320,6 +1390,24 @@ if (document.getElementById('card-principal')) {
         btnCasa.addEventListener('click', (e) => {
             e.stopPropagation();
             const estadoAtual = carregarEstado();
+
+            // Clique direto no cronômetro do placar alterna Iniciar/Pausar
+            if (estadoAtual.modo === 'carnaval' && estadoAtual.carnavalDesfile) {
+                const c = estadoAtual.carnavalDesfile.crono || { rodando: false, inicioTs: 0, acumuladoMs: 0 };
+                if (c.rodando) {
+                    c.acumuladoMs += (Date.now() - c.inicioTs);
+                    c.rodando = false;
+                } else {
+                    c.rodando = true;
+                    c.inicioTs = Date.now();
+                }
+                estadoAtual.carnavalDesfile.crono = c;
+                localStorage.setItem('carnaval_crono_desfile', JSON.stringify(c));
+                localStorage.setItem('placar_universal_ativo', JSON.stringify(estadoAtual));
+                renderizar();
+                return;
+            }
+
             if (estadoAtual.modo === 'carnaval' && estadoAtual.carnavalData) {
                 ultimaEscolaScrollada = null;
                 const novoEstadoGeral = !estadoAtual.carnavalData.visaoGeral;
@@ -1337,6 +1425,7 @@ if (document.getElementById('card-principal')) {
             btnCasa.classList.toggle('ativa');
         });
     }
+
     const mediaShowcase = document.getElementById('media-showcase');
     const cardPrincipal = document.getElementById('card-principal');
 

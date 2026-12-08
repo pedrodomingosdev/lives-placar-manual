@@ -395,18 +395,38 @@
         </div>
 
         <div class="cidade-tabs">
-            <button class="btn-cidade" id="btn-cid-sp" onclick="selecionarCidadeCarnaval('sp')">🏙️ São Paulo (14)</button>
-            <button class="btn-cidade" id="btn-cid-rj" onclick="selecionarCidadeCarnaval('rj')">🏖️ Rio de Janeiro (12)</button>
+            <button class="btn-cidade" id="btn-cid-sp" onclick="selecionarCidadeCarnaval('sp')">🏙️ São Paulo
+                (14)</button>
+            <button class="btn-cidade" id="btn-cid-rj" onclick="selecionarCidadeCarnaval('rj')">🏖️ Rio de Janeiro
+                (12)</button>
         </div>
 
         <!-- SELETOR: DESFILE NA AVENIDA vs APURAÇÃO -->
         <div class="cidade-tabs">
-            <button class="btn-cidade" id="btn-sub-desfile" onclick="trocarSubmodoCarnaval('desfile')">🎊 Desfile na Avenida</button>
-            <button class="btn-cidade" id="btn-sub-apuracao" onclick="trocarSubmodoCarnaval('apuracao')">📊 Apuração de Notas</button>
+            <button class="btn-cidade" id="btn-sub-desfile" onclick="trocarSubmodoCarnaval('desfile')">🎊 Desfile na
+                Avenida</button>
+            <button class="btn-cidade" id="btn-sub-apuracao" onclick="trocarSubmodoCarnaval('apuracao')">📊 Apuração de
+                Notas</button>
         </div>
 
         <!-- PAINEL MANUAL: QUEM ESTÁ DESFILANDO AGORA -->
         <div id="painel-carnaval-desfile" style="display:none;">
+            <div
+                style="background: rgba(250, 204, 21, 0.08); border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 8px; padding: 8px; margin-bottom: 8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <span style="font-size:0.72rem; font-weight:900; color:#facc15;">⏱️ CRONÔMETRO DO DESFILE</span>
+                    <span id="display-crono-ctrl"
+                        style="font-family:monospace; font-size:0.95rem; font-weight:900; color:#fff;">00:00</span>
+                </div>
+                <div class="grid-3">
+                    <button type="button" style="background:#16a34a; color:#fff; font-size:0.72rem;"
+                        onclick="iniciarCronometroDesfile()">▶ Iniciar</button>
+                    <button type="button" style="background:#d97706; color:#fff; font-size:0.72rem;"
+                        onclick="pausarCronometroDesfile()">⏸ Pausar</button>
+                    <button type="button" style="background:#dc2626; color:#fff; font-size:0.72rem;"
+                        onclick="zerarCronometroDesfile()">🔄 Zerar</button>
+                </div>
+            </div>
             <div class="grid-2" style="margin-bottom:8px;">
                 <div>
                     <label>Escola na Avenida Agora</label>
@@ -419,7 +439,8 @@
             </div>
             <div style="margin-bottom:8px;">
                 <label>Enredo / Samba</label>
-                <input type="text" id="inp-enredo-avenida" placeholder="Digite o enredo ou tema do desfile..." oninput="salvarDados()">
+                <input type="text" id="inp-enredo-avenida" placeholder="Digite o enredo ou tema do desfile..."
+                    oninput="salvarDados()">
             </div>
             <div class="grid-2" style="margin-bottom:8px;">
                 <div>
@@ -428,12 +449,14 @@
                 </div>
                 <div>
                     <label>Cronômetro / Ordem (Ex: 3ª Escola • 45 min)</label>
-                    <input type="text" id="inp-tempo-avenida" placeholder="Ex: 1ª Escola • Concentração" oninput="salvarDados()">
+                    <input type="text" id="inp-tempo-avenida" placeholder="Ex: 1ª Escola • Concentração"
+                        oninput="salvarDados()">
                 </div>
             </div>
             <div>
                 <label>Próximas Escolas / Observação Inferior (Opcional)</label>
-                <input type="text" id="inp-proximas-avenida" placeholder="Ex: A seguir: Beija-Flor • Paraíso do Tuiuti" oninput="salvarDados()">
+                <input type="text" id="inp-proximas-avenida" placeholder="Ex: A seguir: Beija-Flor • Paraíso do Tuiuti"
+                    oninput="salvarDados()">
             </div>
         </div>
 
@@ -445,7 +468,8 @@
             <div class="check-row" style="margin-bottom: 10px;">
                 <input type="checkbox" id="chk-descarte-carnaval" checked
                     onchange="renderizarEscolasCarnaval(); salvarDados();">
-                <label style="margin:0; color:#facc15;">Descartar menor nota de cada quesito (Regulamento Oficial)</label>
+                <label style="margin:0; color:#facc15;">Descartar menor nota de cada quesito (Regulamento
+                    Oficial)</label>
             </div>
             <div class="secao-titulo" style="margin-bottom:6px; color:#facc15;">3. Notas para as escolas</div>
 
