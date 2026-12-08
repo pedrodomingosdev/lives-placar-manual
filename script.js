@@ -146,7 +146,7 @@ function obterEstadoCopa() {
     const grupos = {};
     GRUPOS_LETRAS.forEach(l => grupos[l] = criarGrupoPadrao(l));
     return {
-        titulo: "COPA DO MUNDO FEMININA 2027",
+        titulo: "FIFA WOMEN'S WORLD CUP 2027",
         subtitulo: "SORTEIO OFICIAL • GRUPO A",
         textoSemPct: "AGUARDANDO",
         btnLista: "GRUPOS",
@@ -233,6 +233,7 @@ function carregarNoFormulario() {
     if (btnAdd) btnAdd.style.display = isCopa ? 'none' : 'inline-block';
     if (secLista) secLista.style.display = isCopa ? 'none' : 'block';
     if (secAlertas) secAlertas.style.display = isCopa ? 'none' : 'block';
+    if (btnSalvar) btnSalvar.style.display = isCopa ? 'none' : 'block';
 
     if (isCopa) {
         renderizarTabsGrupos();
