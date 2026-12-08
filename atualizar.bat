@@ -1,27 +1,28 @@
 @echo off
 chcp 65001 > nul
-title Atualizador Direto - Placar BBB
+title Atualizador Direto - Placar Universal OBS
 
-:: =====================================================================
-:: CONFIGURE SEU USUARIO E NOME DO REPOSITORIO ABAIXO:
-set "USUARIO=SEU_USUARIO_GITHUB"
-set "REPO=NOME_DO_REPOSITORIO"
-set "BRANCH=main"
-:: =====================================================================
-
-set "BASE_URL=https://raw.githubusercontent.com/pedrodomingosdev/bbb-placar/main"
+set "BASE_URL=https://raw.githubusercontent.com/pedrodomingosdev/lives-placar-manual/main"
 cd /d "%~dp0"
 
-echo Baixando arquivos atualizados de %USUARIO%/%REPO%...
+echo Limpando arquivos antigos do BBB...
+if exist "bbb_placar.html" del /f /q "bbb_placar.html"
+if exist "bbb_controle.html" del /f /q "bbb_controle.html"
+
+echo.
+echo Baixando arquivos atualizados...
 echo.
 
-powershell -Command "Invoke-WebRequest -Uri '%BASE_URL%/bbb_placar.html' -OutFile 'bbb_placar.html'"
-powershell -Command "Invoke-WebRequest -Uri '%BASE_URL%/bbb_controle.html' -OutFile 'bbb_controle.html'"
+powershell -Command "Invoke-WebRequest -Uri '%BASE_URL%/placar.html' -OutFile 'placar.html'"
+powershell -Command "Invoke-WebRequest -Uri '%BASE_URL%/controle.html' -OutFile 'controle.html'"
 powershell -Command "Invoke-WebRequest -Uri '%BASE_URL%/styles.css' -OutFile 'styles.css'"
 powershell -Command "Invoke-WebRequest -Uri '%BASE_URL%/script.js' -OutFile 'script.js'"
 
 echo.
-echo [CONCLUIDO] Todos os arquivos foram baixados e substituidos!
-echo No OBS, clique com o botao direito no Controle BBB e clique em "Atualizar".
+echo [CONCLUIDO] Todos os arquivos foram atualizados com sucesso!
+echo.
+echo IMPORTANTE NO OBS (apenas na primeira vez):
+echo 1. Troque a URL da doca de controle para: controle.html
+echo 2. Troque o arquivo da fonte do placar para: placar.html
 echo.
 pause

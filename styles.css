@@ -16,11 +16,45 @@ body {
     user-select: none;
 }
 
-/* CONTAINER PRINCIPAL (MESMA LARGURA DO ORIGINAL: 640px) */
+/* VARIÁVEIS DE TEMA */
+.container.tema-bbb {
+    --cor-primaria: #9333ea;
+    --cor-clara: #c084fc;
+    --cor-borda: rgba(168, 85, 247, 0.35);
+    --cor-badge-bg: rgba(147, 51, 234, 0.3);
+    --cor-badge-txt: #e9d5ff;
+    --bg-grad-1: rgba(12, 8, 28, 0.98);
+    --bg-grad-2: rgba(24, 14, 52, 0.96);
+    --sombra-glow: rgba(147, 51, 234, 0.25);
+}
+
+.container.tema-copa {
+    --cor-primaria: #10b981;
+    --cor-clara: #facc15;
+    --cor-borda: rgba(16, 185, 129, 0.45);
+    --cor-badge-bg: rgba(16, 185, 129, 0.25);
+    --cor-badge-txt: #a7f3d0;
+    --bg-grad-1: rgba(5, 24, 18, 0.98);
+    --bg-grad-2: rgba(10, 46, 34, 0.96);
+    --sombra-glow: rgba(16, 185, 129, 0.28);
+}
+
+.container.tema-fifa {
+    --cor-primaria: #2563eb;
+    --cor-clara: #60a5fa;
+    --cor-borda: rgba(59, 130, 246, 0.45);
+    --cor-badge-bg: rgba(37, 99, 235, 0.28);
+    --cor-badge-txt: #bfdbfe;
+    --bg-grad-1: rgba(7, 15, 36, 0.98);
+    --bg-grad-2: rgba(15, 31, 69, 0.96);
+    --sombra-glow: rgba(37, 99, 235, 0.28);
+}
+
+/* CONTAINER PRINCIPAL (640px) */
 .container {
     width: 640px;
     box-sizing: border-box;
-    background: linear-gradient(155deg, rgba(12, 8, 28, 0.98), rgba(24, 14, 52, 0.96));
+    background: linear-gradient(155deg, var(--bg-grad-1), var(--bg-grad-2));
     padding: 12px 16px;
     border-radius: 12px;
     display: flex;
@@ -28,13 +62,12 @@ body {
     gap: 10px;
     position: relative;
     overflow: hidden;
-    border-bottom: 4px solid #9333ea;
-    border-top: 1px solid rgba(168, 85, 247, 0.3);
-    box-shadow: 0 10px 30px rgba(4, 7, 18, 0.9), 0 0 18px rgba(147, 51, 234, 0.25);
+    border-bottom: 4px solid var(--cor-primaria);
+    border-top: 1px solid var(--cor-borda);
+    box-shadow: 0 10px 30px rgba(4, 7, 18, 0.9), 0 0 18px var(--sombra-glow);
     transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-/* HEADER E BRANDING */
 .branding-bar {
     display: flex;
     justify-content: space-between;
@@ -66,7 +99,7 @@ body {
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 1px;
-    color: #c084fc;
+    color: var(--cor-clara);
 }
 
 .txt-estadio {
@@ -99,10 +132,10 @@ body {
 
 .btn-topo:hover,
 .btn-topo.ativa {
-    background: #9333ea;
-    border-color: #c084fc;
+    background: var(--cor-primaria);
+    border-color: var(--cor-clara);
     color: #ffffff;
-    box-shadow: 0 0 10px rgba(147, 51, 234, 0.5);
+    box-shadow: 0 0 10px var(--sombra-glow);
 }
 
 .badge-live-stream {
@@ -132,7 +165,6 @@ body {
     100% { opacity: 1; }
 }
 
-/* ÁREA DO PAREDÃO / FINAL / BATE-VOLTA */
 .paredao-grid {
     display: grid;
     gap: 10px;
@@ -172,7 +204,6 @@ body {
     filter: grayscale(100%);
 }
 
-/* ESTILO DO CAMPEÃO / CAMPEÃ */
 .emparedado-card.campeao {
     background: linear-gradient(160deg, rgba(234, 179, 8, 0.22), rgba(161, 98, 7, 0.15));
     border: 2px solid #facc15;
@@ -186,16 +217,6 @@ body {
     filter: none;
 }
 
-.emparedado-card.campeao .porcentagem-box {
-    color: #fde047;
-    border-color: rgba(250, 204, 21, 0.6);
-}
-
-.emparedado-card.campeao .barra-votos-fill {
-    background: linear-gradient(90deg, #ca8a04, #facc15);
-}
-
-/* ESTILO ESCAPOU (BATE-VOLTA) */
 .emparedado-card.salvo {
     background: linear-gradient(160deg, rgba(16, 185, 129, 0.18), rgba(5, 150, 105, 0.12));
     border: 1.5px solid #10b981;
@@ -211,9 +232,9 @@ body {
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    background: rgba(147, 51, 234, 0.3);
-    color: #e9d5ff;
-    border: 1px solid rgba(192, 132, 252, 0.4);
+    background: var(--cor-badge-bg);
+    color: var(--cor-badge-txt);
+    border: 1px solid var(--cor-borda);
     padding: 2px 7px;
     border-radius: 10px;
     margin-bottom: 6px;
@@ -235,65 +256,31 @@ body {
     height: 100%;
     border-radius: 50%;
     object-fit: cover;
-    border: 2.5px solid #a855f7;
-    background: #1e1b4b;
+    border: 2.5px solid var(--cor-primaria);
+    background: #0f172a;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
 }
 
-.emparedado-card.mais-votado .foto-participante {
-    border-color: #ef4444;
-}
-
-.tag-eliminado {
-    position: absolute;
-    bottom: -4px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #dc2626;
-    color: white;
-    font-size: 0.55rem;
-    font-weight: 900;
-    padding: 1px 6px;
-    border-radius: 4px;
-    letter-spacing: 0.5px;
-    white-space: nowrap;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
-}
-
-.tag-campeao {
+.tag-eliminado, .tag-campeao, .tag-salvo {
     position: absolute;
     bottom: -5px;
     left: 50%;
     transform: translateX(-50%);
-    background: linear-gradient(90deg, #eab308, #facc15);
-    color: #090d16;
-    font-size: 0.56rem;
+    font-size: 0.54rem;
     font-weight: 900;
     padding: 1.5px 7px;
     border-radius: 4px;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
     white-space: nowrap;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
 }
 
-.tag-salvo {
-    position: absolute;
-    bottom: -5px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #10b981;
-    color: #052e16;
-    font-size: 0.55rem;
-    font-weight: 900;
-    padding: 1.5px 7px;
-    border-radius: 4px;
-    letter-spacing: 0.5px;
-    white-space: nowrap;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-}
+.tag-eliminado { background: #dc2626; color: white; }
+.tag-campeao { background: linear-gradient(90deg, #eab308, #facc15); color: #090d16; }
+.tag-salvo { background: #10b981; color: #052e16; }
 
 .nome-participante {
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     font-weight: 900;
     text-transform: uppercase;
     letter-spacing: -0.3px;
@@ -310,34 +297,23 @@ body {
     font-weight: 900;
     color: #ffffff;
     background: rgba(3, 7, 18, 0.75);
-    border: 1px solid rgba(168, 85, 247, 0.3);
+    border: 1px solid var(--cor-borda);
     padding: 2px 10px;
     border-radius: 6px;
     margin-bottom: 6px;
 }
 
 .status-sem-pct {
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.6px;
-    color: #38bdf8;
-    background: rgba(2, 132, 199, 0.15);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    padding: 3px 10px;
+    color: var(--cor-clara);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--cor-borda);
+    padding: 3px 9px;
     border-radius: 6px;
     margin-top: 2px;
-}
-
-.emparedado-card.salvo .status-sem-pct {
-    color: #4ade80;
-    background: rgba(16, 185, 129, 0.15);
-    border-color: rgba(52, 211, 153, 0.4);
-}
-
-.emparedado-card.mais-votado .porcentagem-box {
-    color: #fca5a5;
-    border-color: rgba(239, 68, 68, 0.5);
 }
 
 .barra-votos-bg {
@@ -350,16 +326,11 @@ body {
 
 .barra-votos-fill {
     height: 100%;
-    background: linear-gradient(90deg, #9333ea, #c084fc);
+    background: linear-gradient(90deg, var(--cor-primaria), var(--cor-clara));
     border-radius: 4px;
     transition: width 0.5s ease;
 }
 
-.emparedado-card.mais-votado .barra-votos-fill {
-    background: linear-gradient(90deg, #dc2626, #f87171);
-}
-
-/* BARRA DE STATUS DA CASA */
 .dinamica-bar {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -379,13 +350,13 @@ body {
 }
 
 .dinamica-cargo {
-    font-size: 0.55rem;
+    font-size: 0.54rem;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .dinamica-nome {
@@ -403,7 +374,6 @@ body {
 .cargo-monstro { color: #f87171; }
 .cargo-imune { color: #4ade80; }
 
-/* PAINEL EXPANSÍVEL DA CASA */
 .painel-casa {
     max-height: 0;
     opacity: 0;
@@ -450,24 +420,10 @@ body {
     text-transform: uppercase;
 }
 
-.tag-vip {
-    background: rgba(250, 204, 21, 0.2);
-    color: #facc15;
-    border: 1px solid rgba(250, 204, 21, 0.4);
-}
+.tag-vip { background: rgba(250, 204, 21, 0.2); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.4); }
+.tag-xepa { background: rgba(148, 163, 184, 0.15); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3); }
+.tag-elim { background: rgba(239, 68, 68, 0.25); color: #f87171; }
 
-.tag-xepa {
-    background: rgba(148, 163, 184, 0.15);
-    color: #94a3b8;
-    border: 1px solid rgba(148, 163, 184, 0.3);
-}
-
-.tag-elim {
-    background: rgba(239, 68, 68, 0.25);
-    color: #f87171;
-}
-
-/* TELA DE ANIMAÇÃO */
 .tela-anim {
     position: absolute;
     top: 0;
@@ -478,7 +434,7 @@ body {
     align-items: center;
     justify-content: center;
     gap: 15px;
-    font-size: 1.85rem;
+    font-size: 1.7rem;
     font-weight: 900;
     font-style: italic;
     text-transform: uppercase;
@@ -496,6 +452,7 @@ body {
     animation: piscarAnim 0.6s infinite alternate;
 }
 
+
 @keyframes piscarAnim {
     from { filter: brightness(1); }
     to { filter: brightness(1.25); }
@@ -510,28 +467,13 @@ body {
     flex-shrink: 0;
 }
 
-.tema-eliminado {
-    background: linear-gradient(90deg, #991b1b, #dc2626, #7f1d1d);
-}
+.tema-eliminado { background: linear-gradient(90deg, #991b1b, #dc2626, #7f1d1d); }
+.tema-campeao { background: linear-gradient(90deg, #a16207, #eab308, #ca8a04); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+.tema-bigfone { background: linear-gradient(90deg, #6b21a8, #9333ea, #4c1d95); }
+.tema-lider { background: linear-gradient(90deg, #b45309, #eab308, #a16207); }
+.tema-batevolta { background: linear-gradient(90deg, #047857, #10b981, #059669); }
+.tema-fifa { background: linear-gradient(90deg, #1d4ed8, #2563eb, #1e40af); }
 
-.tema-campeao {
-    background: linear-gradient(90deg, #a16207, #eab308, #ca8a04);
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-}
-
-.tema-bigfone {
-    background: linear-gradient(90deg, #6b21a8, #9333ea, #4c1d95);
-}
-
-.tema-lider {
-    background: linear-gradient(90deg, #b45309, #eab308, #a16207);
-}
-
-.tema-batevolta {
-    background: linear-gradient(90deg, #047857, #10b981, #059669);
-}
-
-/* MÍDIA COLADA */
 #media-showcase {
     position: absolute;
     display: none;
@@ -541,14 +483,89 @@ body {
     z-index: 99999;
 }
 
-#media-showcase.show {
-    display: flex;
-}
+#media-showcase.show { display: flex; }
 
 #media-showcase img {
     max-width: 580px;
     max-height: 70vh;
     border-radius: 12px;
     box-shadow: 0 15px 45px rgba(0, 0, 0, 0.95);
-    border: 2px solid rgba(168, 85, 247, 0.4);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Oculta o botão superior apenas no Modo Copa */
+.container.tema-copa #btn-casa {
+    display: none;
+}
+
+/* BARRA FIXA DE REPESCAGEM (MODO COPA) */
+.repescagem-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.repescagem-titulo {
+    font-size: 0.56rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #facc15;
+    text-align: center;
+}
+
+.repescagem-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.rep-item {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    border-radius: 8px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.rep-vaga {
+    font-size: 0.54rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+    padding: 1px 7px;
+    border-radius: 8px;
+}
+
+.rep-confronto {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: #f8fafc;
+    white-space: nowrap;
+}
+
+.rep-confronto img {
+    width: 16px;
+    height: 11px;
+    border-radius: 2px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.rep-vs {
+    color: #94a3b8;
+    font-size: 0.58rem;
+    font-weight: 700;
 }
