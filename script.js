@@ -115,7 +115,7 @@ const CONFIG_MODOS = {
     },
     copa: {
         tema: 'copa',
-        tituloPainel: '🇧🇷 Sorteio Copa Feminina 2027',
+        tituloPainel: 'Sorteio Copa Feminina 2027',
         checkSalvo: '✅ Confirmada',
         checkElim: ['ELIMINADA', 'ELIMINADO'],
         checkDestaque: ['⭐ CABEÇA DE CHAVE', '⭐ CABEÇA DE CHAVE'],
