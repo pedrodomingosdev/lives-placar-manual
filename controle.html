@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
-    <title>Controle Universal OBS - BBB & Copa 2027</title>
+    <title>Controle Universal OBS - BBB, Copa & Carnaval</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
     <style>
         body {
@@ -13,6 +14,7 @@
             padding: 16px;
             font-size: 0.85rem;
         }
+
         .header {
             display: flex;
             justify-content: space-between;
@@ -23,12 +25,36 @@
             gap: 10px;
             flex-wrap: wrap;
         }
-        .header.modo-copa { border-bottom-color: #10b981; }
 
-        h1 { font-size: 1.05rem; margin: 0; color: #c084fc; text-transform: uppercase; }
-        .header.modo-copa h1 { color: #34d399; }
+        .header.modo-copa {
+            border-bottom-color: #10b981;
+        }
 
-        .header-actions { display: flex; gap: 8px; align-items: center; }
+        .header.modo-carnaval {
+            border-bottom-color: #eab308;
+        }
+
+        h1 {
+            font-size: 1.05rem;
+            margin: 0;
+            color: #c084fc;
+            text-transform: uppercase;
+        }
+
+        .header.modo-copa h1 {
+            color: #34d399;
+        }
+
+        .header.modo-carnaval h1 {
+            color: #facc15;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
         .seletor-modo {
             background: #1e293b;
             border: 1px solid #475569;
@@ -38,13 +64,15 @@
             border-radius: 6px;
             cursor: pointer;
         }
+
         .secao {
             background: #131a2a;
-            border: 1px solid rgba(255,255,255,0.08);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 10px;
             padding: 12px;
             margin-bottom: 14px;
         }
+
         .secao-titulo {
             font-size: 0.75rem;
             font-weight: 900;
@@ -53,13 +81,48 @@
             margin-bottom: 10px;
             letter-spacing: 0.5px;
         }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-        .grid-nome-genero { display: grid; grid-template-columns: 64px 1fr; gap: 6px; }
-        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-        .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-        label { display: block; font-size: 0.7rem; font-weight: 700; color: #cbd5e1; margin-bottom: 4px; }
-        input, select, textarea {
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .grid-nome-genero {
+            display: grid;
+            grid-template-columns: 64px 1fr;
+            gap: 6px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .grid-5 {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            margin-bottom: 4px;
+        }
+
+        input,
+        select,
+        textarea {
             width: 100%;
             box-sizing: border-box;
             background: #090d16;
@@ -70,7 +133,13 @@
             font-family: inherit;
             font-size: 0.8rem;
         }
-        input:focus, select:focus { outline: none; border-color: #10b981; }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #eab308;
+        }
+
         .emparedado-box {
             background: #0d1322;
             border: 1px solid #1e293b;
@@ -78,10 +147,12 @@
             border-radius: 8px;
             margin-bottom: 8px;
         }
+
         .emparedado-box.travado-brasil {
             border-color: rgba(16, 185, 129, 0.5);
             background: rgba(6, 78, 59, 0.25);
         }
+
         .emparedado-header {
             display: flex;
             justify-content: space-between;
@@ -90,7 +161,7 @@
             font-weight: 800;
             color: #e9d5ff;
         }
-        .header.modo-copa ~ .secao .emparedado-header { color: #a7f3d0; }
+
         button {
             cursor: pointer;
             font-family: inherit;
@@ -100,6 +171,7 @@
             padding: 8px 10px;
             transition: 0.2s;
         }
+
         .btn-salvar {
             background: #9333ea;
             color: white;
@@ -109,25 +181,56 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
-        .btn-salvar:hover { opacity: 0.9; }
-        .btn-salvar.modo-copa { background: #059669; }
-        .btn-add { background: #2563eb; color: white; font-size: 0.75rem; }
-        .btn-rem { background: #dc2626; color: white; font-size: 0.7rem; padding: 4px 8px; }
-        .btn-alerta { font-size: 0.68rem; color: white; text-transform: uppercase; padding: 8px 6px; }
-        .check-row { display: flex; align-items: center; gap: 5px; margin-top: 6px; }
-        .check-row input { width: auto; }
+
+        .btn-salvar:hover {
+            opacity: 0.9;
+        }
+
+        .btn-add {
+            background: #2563eb;
+            color: white;
+            font-size: 0.75rem;
+        }
+
+        .btn-rem {
+            background: #dc2626;
+            color: white;
+            font-size: 0.7rem;
+            padding: 4px 8px;
+        }
+
+        .btn-alerta {
+            font-size: 0.68rem;
+            color: white;
+            text-transform: uppercase;
+            padding: 8px 6px;
+        }
+
+        .check-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 6px;
+        }
+
+        .check-row input {
+            width: auto;
+        }
+
         .info-box {
-            background: rgba(255,255,255,0.03);
+            background: rgba(255, 255, 255, 0.03);
             padding: 6px;
             border-radius: 6px;
             border: 1px solid #1e293b;
         }
+
         .grupos-tabs {
             display: grid;
             grid-template-columns: repeat(8, 1fr);
             gap: 5px;
             margin-top: 6px;
         }
+
         .btn-grupo {
             background: #0f172a;
             border: 1px solid #334155;
@@ -136,11 +239,13 @@
             font-size: 0.78rem;
             border-radius: 6px;
         }
+
         .btn-grupo.ativo {
             background: #10b981;
             color: #052e16;
             border-color: #34d399;
         }
+
         .badge-fixo {
             background: #facc15;
             color: #090d16;
@@ -149,15 +254,125 @@
             border-radius: 4px;
             font-weight: 900;
         }
+
+        /* ESTILOS APURAÇÃO CARNAVAL (ESTILO GLOBO) */
+        .cidade-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .btn-cidade {
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: #cbd5e1;
+            padding: 8px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+        }
+
+        .btn-cidade.ativo {
+            background: #eab308;
+            color: #090d16;
+            border-color: #fde047;
+        }
+
+        .quesitos-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .btn-quesito {
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: #cbd5e1;
+            padding: 7px 6px;
+            font-size: 0.7rem;
+            border-radius: 6px;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-quesito.ativo {
+            background: #facc15;
+            color: #090d16;
+            border-color: #fef08a;
+        }
+
+        .btn-visao-geral {
+            width: 100%;
+            background: #1e293b;
+            border: 1px solid #facc15;
+            color: #facc15;
+            padding: 9px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .btn-visao-geral.ativo {
+            background: #facc15;
+            color: #090d16;
+        }
+
+        .escola-jurados-box {
+            background: #0d1322;
+            border: 1px solid #1e293b;
+            padding: 8px 10px;
+            border-radius: 7px;
+            margin-bottom: 6px;
+        }
+
+        .escola-jurados-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .escola-nome-ctrl {
+            font-weight: 800;
+            font-size: 0.82rem;
+            color: #f8fafc;
+        }
+
+        .escola-pontos-ctrl {
+            font-family: monospace;
+            font-size: 0.8rem;
+            font-weight: 900;
+            color: #facc15;
+        }
+
+        .jurados-inputs-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            align-items: center;
+        }
+
+        .jurados-inputs-grid input {
+            padding: 5px 4px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.78rem;
+        }
     </style>
 </head>
+
 <body>
     <div class="header" id="header-bar">
         <h1 id="titulo-painel">🎛️ Controle Universal OBS</h1>
         <div class="header-actions">
             <select id="sel-modo" class="seletor-modo" onchange="trocarModo(this.value)">
                 <option value="bbb">🟣 Modo BBB / Reality</option>
-                <option value="copa">🟢 Modo Copa Feminina 2027</option>
+                <option value="copa"> 🟢 Modo Copa Feminina 2027</option>
+                <option value="carnaval">🟡 Modo Apuração Carnaval</option>
             </select>
             <button class="btn-add" onclick="abrirPlacar()">Abrir Placar ↗</button>
         </div>
@@ -166,13 +381,79 @@
     <!-- SELETOR DE GRUPO (APENAS MODO COPA) -->
     <div class="secao" id="secao-grupos-copa" style="display:none; border-color: rgba(16,185,129,0.4);">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span class="secao-titulo" style="margin:0; color:#34d399;">⚽ Selecione o Grupo para Sortear</span>
+            <span class="secao-titulo" style="margin:0; color:#34d399;">1. Selecione o Grupo para Sortear</span>
             <button class="btn-rem" style="background:#334155;" onclick="resetarCopa()">Limpar Tudo</button>
         </div>
         <div class="grupos-tabs" id="tabs-grupos"></div>
     </div>
 
-    <!-- 1. CABEÇALHO DO PLACAR -->
+    <!-- CONTROLE DE APURAÇÃO & DESFILE (APENAS MODO CARNAVAL) -->
+    <div class="secao" id="secao-carnaval" style="display:none; border-color: rgba(234,179,8,0.4);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span class="secao-titulo" style="margin:0; color:#facc15;">1. Carnaval 2027</span>
+            <button class="btn-rem" style="background:#334155;" onclick="resetarCarnaval()">Zerar Notas</button>
+        </div>
+
+        <div class="cidade-tabs">
+            <button class="btn-cidade" id="btn-cid-sp" onclick="selecionarCidadeCarnaval('sp')">🏙️ São Paulo (14)</button>
+            <button class="btn-cidade" id="btn-cid-rj" onclick="selecionarCidadeCarnaval('rj')">🏖️ Rio de Janeiro (12)</button>
+        </div>
+
+        <!-- SELETOR: DESFILE NA AVENIDA vs APURAÇÃO -->
+        <div class="cidade-tabs">
+            <button class="btn-cidade" id="btn-sub-desfile" onclick="trocarSubmodoCarnaval('desfile')">🎊 Desfile na Avenida</button>
+            <button class="btn-cidade" id="btn-sub-apuracao" onclick="trocarSubmodoCarnaval('apuracao')">📊 Apuração de Notas</button>
+        </div>
+
+        <!-- PAINEL MANUAL: QUEM ESTÁ DESFILANDO AGORA -->
+        <div id="painel-carnaval-desfile" style="display:none;">
+            <div class="grid-2" style="margin-bottom:8px;">
+                <div>
+                    <label>Escola na Avenida Agora</label>
+                    <select id="sel-escola-avenida" onchange="selecionarEscolaAvenida(this.value)"></select>
+                </div>
+                <div>
+                    <label>Ou Digite Manualmente (Opcional)</label>
+                    <input type="text" id="inp-escola-manual" placeholder="Ex: Mangueira" oninput="salvarDados()">
+                </div>
+            </div>
+            <div style="margin-bottom:8px;">
+                <label>Enredo / Samba</label>
+                <input type="text" id="inp-enredo-avenida" placeholder="Digite o enredo ou tema do desfile..." oninput="salvarDados()">
+            </div>
+            <div class="grid-2" style="margin-bottom:8px;">
+                <div>
+                    <label>Momento / Status</label>
+                    <input type="text" id="inp-status-avenida" value="NA AVENIDA AGORA" oninput="salvarDados()">
+                </div>
+                <div>
+                    <label>Cronômetro / Ordem (Ex: 3ª Escola • 45 min)</label>
+                    <input type="text" id="inp-tempo-avenida" placeholder="Ex: 1ª Escola • Concentração" oninput="salvarDados()">
+                </div>
+            </div>
+            <div>
+                <label>Próximas Escolas / Observação Inferior (Opcional)</label>
+                <input type="text" id="inp-proximas-avenida" placeholder="Ex: A seguir: Beija-Flor • Paraíso do Tuiuti" oninput="salvarDados()">
+            </div>
+        </div>
+
+        <!-- PAINEL: APURAÇÃO DE NOTAS -->
+        <div id="painel-carnaval-apuracao">
+            <div class="secao-titulo" style="margin-bottom:6px; color:#facc15;">2. Selecione o Quesito em Leitura:</div>
+            <div class="quesitos-tabs" id="tabs-quesitos-carnaval"></div>
+
+            <div class="check-row" style="margin-bottom: 10px;">
+                <input type="checkbox" id="chk-descarte-carnaval" checked
+                    onchange="renderizarEscolasCarnaval(); salvarDados();">
+                <label style="margin:0; color:#facc15;">Descartar menor nota de cada quesito (Regulamento Oficial)</label>
+            </div>
+            <div class="secao-titulo" style="margin-bottom:6px; color:#facc15;">3. Notas para as escolas</div>
+
+            <div id="lista-escolas-carnaval"></div>
+        </div>
+    </div>
+
+    <!-- 1. CABEÇALHO DO PLACAR (APENAS BBB) -->
     <div class="secao" id="secao-cabecalho">
         <div class="secao-titulo">1. Cabeçalho & Exibição</div>
         <div class="grid-2">
@@ -201,17 +482,16 @@
                 <input type="text" id="inp-sem-pct" onchange="salvarDados()">
             </div>
         </div>
-        <div id="opcoes-copa-extra" style="display:none; margin-top: 8px;" class="grid-2">
+        <div id="opcoes-copa-extra" style="display:none; margin-top: 8px;">
             <div>
                 <label>Texto dos slots vazios</label>
                 <input type="text" id="inp-sem-pct-copa" value="AGUARDANDO" onchange="salvarDados()">
             </div>
         </div>
-        </div>
     </div>
 
     <!-- 2. PARTICIPANTES / SELEÇÕES -->
-    <div class="secao">
+    <div class="secao" id="secao-cards-centrais">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <span class="secao-titulo" style="margin:0;" id="sec-participantes-titulo">2. Cards Centrais</span>
             <button class="btn-add" id="btn-add-item" onclick="adicionarItem()">+ Adicionar</button>
@@ -224,19 +504,23 @@
         <div class="secao-titulo">3. Barra Inferior (Rótulo + Valor)</div>
         <div class="grid-4">
             <div class="info-box">
-                <input type="text" id="lbl-b1" style="font-size:0.68rem; margin-bottom:4px; color:#facc15; font-weight:800;">
+                <input type="text" id="lbl-b1"
+                    style="font-size:0.68rem; margin-bottom:4px; color:#facc15; font-weight:800;">
                 <input type="text" id="val-b1">
             </div>
             <div class="info-box">
-                <input type="text" id="lbl-b2" style="font-size:0.68rem; margin-bottom:4px; color:#38bdf8; font-weight:800;">
+                <input type="text" id="lbl-b2"
+                    style="font-size:0.68rem; margin-bottom:4px; color:#38bdf8; font-weight:800;">
                 <input type="text" id="val-b2">
             </div>
             <div class="info-box">
-                <input type="text" id="lbl-b3" style="font-size:0.68rem; margin-bottom:4px; color:#f87171; font-weight:800;">
+                <input type="text" id="lbl-b3"
+                    style="font-size:0.68rem; margin-bottom:4px; color:#f87171; font-weight:800;">
                 <input type="text" id="val-b3">
             </div>
             <div class="info-box">
-                <input type="text" id="lbl-b4" style="font-size:0.68rem; margin-bottom:4px; color:#4ade80; font-weight:800;">
+                <input type="text" id="lbl-b4"
+                    style="font-size:0.68rem; margin-bottom:4px; color:#4ade80; font-weight:800;">
                 <input type="text" id="val-b4">
             </div>
         </div>
@@ -258,4 +542,5 @@
 
     <script src="script.js"></script>
 </body>
+
 </html>

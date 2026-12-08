@@ -1,13 +1,103 @@
 const FALLBACK_FOTO = "https://abs.twimg.com/sticky/default_profile_images/default_profile_400x400.png";
 let ultimoAlertaId = null;
+let ultimaEscolaScrollada = null;
 
 // =========================================================================
-// DADOS E CONFIGURAÇÕES DO CONTROLE (COPA 2027 & BBB)
+// REPESCAGEM COPA 2027 (EDITE AQUI QUANDO SAIR O RESULTADO)
 // =========================================================================
-let modoAtual = localStorage.getItem('placar_modo_ativo') || 'copa';
-let grupoAtualCopa = localStorage.getItem('copa_grupo_ativo') || 'A';
-let itens = [];
+const DADOS_REPESCAGEM = {
+    "mostrar": true,
+    "titulo": "PLAYOFFS • REPESCAGEM MUNDIAL",
+    "vagas": [
+        {
+            "nome": "Repescagem A",
+            "time1": "Áustria", "flag1": "https://flagcdn.com/w40/at.png",
+            "time2": "África do Sul", "flag2": "https://flagcdn.com/w40/za.png"
+        },
+        {
+            "nome": "Repescagem B",
+            "time1": "Venezuela", "flag1": "https://flagcdn.com/w40/ve.png",
+            "time2": "El Salvador", "flag2": "https://flagcdn.com/w40/sv.png"
+        },
+        {
+            "nome": "Repescagem C",
+            "time1": "Haiti", "flag1": "https://flagcdn.com/w40/ht.png",
+            "time2": "Gana", "flag2": "https://flagcdn.com/w40/gh.png"
+        }
+    ]
+};
 
+// =========================================================================
+// ESCOLAS DE SAMBA - SÃO PAULO & RIO DE JANEIRO
+// =========================================================================
+const ESCOLAS_CARNAVAL = {
+    sp: {
+        titulo: "CARNAVAL SÃO PAULO 2027\nGRUPO ESPECIAL",
+        campeas: 5,
+        rebaixadas: 2,
+        quesitos: [
+            "Evolução",
+            "Comissão de Frente",
+            "Fantasia",
+            "Enredo",
+            "Samba-Enredo",
+            "Bateria",
+            "Alegoria",
+            "Mestre-Sala e Porta-Bandeira",
+            "Harmonia"
+        ],
+        escolas: [
+            "Pérola Negra",
+            "Vai-Vai",
+            "Barroca da Zona Sul",
+            "Dragões da Real",
+            "Acadêmicos do Tatuapé",
+            "Mocidade Unida da Mooca",
+            "Camisa Verde e Branco",
+            "Império de Casa Verde",
+            "Gaviões da Fiel",
+            "Mocidade Alegre",
+            "Tom Maior",
+            "Estrela do 3º Milênio",
+            "Colorado do Brás",
+            "Acadêmicos do Tucuruvi"
+        ]
+    },
+    rj: {
+        titulo: "CARNAVAL RIO DE JANEIRO 2027\nGRUPO ESPECIAL",
+        campeas: 6,
+        rebaixadas: 1,
+        quesitos: [
+            "Bateria",
+            "Samba-Enredo",
+            "Harmonia",
+            "Evolução",
+            "Enredo",
+            "Alegorias e Adereços",
+            "Fantasias",
+            "Comissão de Frente",
+            "Mestre-Sala e Porta-Bandeira"
+        ],
+        escolas: [
+            "União de Maricá",
+            "Beija-Flor de Nilópolis",
+            "Paraíso do Tuiuti",
+            "Unidos de Vila Isabel",
+            "Mocidade Independente de Padre Miguel",
+            "Unidos da Tijuca",
+            "Acadêmicos do Salgueiro",
+            "Imperatriz Leopoldinense",
+            "Portela",
+            "Unidos do Viradouro",
+            "Acadêmicos do Grande Rio",
+            "Estação Primeira de Mangueira"
+        ]
+    }
+};
+
+// =========================================================================
+// POTES OFICIAIS FIFA - COPA DO MUNDO FEMININA 2027
+// =========================================================================
 const POTES_COPA = {
     1: [
         { nome: "Brasil", foto: "https://flagcdn.com/w160/br.png", conf: "CONMEBOL" },
@@ -45,39 +135,27 @@ const POTES_COPA = {
         { nome: "Marrocos", foto: "https://flagcdn.com/w160/ma.png", conf: "CAF" },
         { nome: "Argélia", foto: "https://flagcdn.com/w160/dz.png", conf: "CAF" },
         { nome: "Malawi", foto: "https://flagcdn.com/w160/mw.png", conf: "CAF" },
-        { nome: "Refrescagem A", foto: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Flag_of_FIFA.svg/960px-Flag_of_FIFA.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20190120205157", conf: "FIFA Play-off" },
-        { nome: "Refrescagem B", foto: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Flag_of_FIFA.svg/960px-Flag_of_FIFA.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20190120205157", conf: "FIFA Play-off" },
-        { nome: "Refrescagem C", foto: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Flag_of_FIFA.svg/960px-Flag_of_FIFA.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20190120205157", conf: "FIFA Play-off" }
+        { nome: "Vencedor Playoff A", foto: "https://flagcdn.com/w160/un.png", conf: "FIFA Play-off" },
+        { nome: "Vencedor Playoff B", foto: "https://flagcdn.com/w160/un.png", conf: "FIFA Play-off" },
+        { nome: "Vencedor Playoff C", foto: "https://flagcdn.com/w160/un.png", conf: "FIFA Play-off" }
     ]
 };
 
-const DADOS_REPESCAGEM = {
-    "mostrar": true,
-    "titulo": "PLAYOFFS • REPESCAGEM MUNDIAL",
-    "vagas": [
-        {
-            "nome": "Repescagem A",
-            "time1": "Áustria", "flag1": "https://flagcdn.com/w40/at.png",
-            "time2": "África do Sul", "flag2": "https://flagcdn.com/w40/za.png"
-        },
-        {
-            "nome": "Repescagem B",
-            "time1": "Venezuela", "flag1": "https://flagcdn.com/w40/ve.png",
-            "time2": "El Salvador", "flag2": "https://flagcdn.com/w40/sv.png"
-        },
-        {
-            "nome": "Repescagem C",
-            "time1": "Haiti", "flag1": "https://flagcdn.com/w40/ht.png",
-            "time2": "Gana", "flag2": "https://flagcdn.com/w40/gh.png"
-        }
-    ]
-};
 const GRUPOS_LETRAS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+let modoAtual = localStorage.getItem('placar_modo_ativo') || 'copa';
+let grupoAtualCopa = localStorage.getItem('copa_grupo_ativo') || 'A';
+let cidadeCarnaval = localStorage.getItem('carnaval_cidade_ativa') || 'sp';
+let submodoCarnaval = localStorage.getItem('carnaval_submodo') || 'desfile';
+let quesitoCarnavalIdx = parseInt(localStorage.getItem('carnaval_quesito_idx') || '0', 10);
+let carnavalVisaoGeral = localStorage.getItem('carnaval_visao_geral') === 'true';
+let escolaAtivaCarnaval = null;
+let itens = [];
 
 const CONFIG_MODOS = {
     bbb: {
         tema: 'bbb',
-        tituloPainel: '🎛️ Controle BBB / Reality',
+        tituloPainel: 'Modo BBB 2027',
         checkSalvo: '🍀 Escapou',
         checkElim: ['ELIMINADO', 'ELIMINADA'],
         checkDestaque: ['🏆 CAMPEÃO', '🏆 CAMPEÃ'],
@@ -120,9 +198,26 @@ const CONFIG_MODOS = {
         checkElim: ['ELIMINADA', 'ELIMINADO'],
         checkDestaque: ['⭐ CABEÇA DE CHAVE', '⭐ CABEÇA DE CHAVE'],
         alertas: []
+    },
+    carnaval: {
+        tema: 'carnaval',
+        tituloPainel: 'Apuração Carnaval 2027',
+        checkSalvo: 'CAMPEÃS',
+        checkElim: ['REBAIXADA', 'REBAIXADA'],
+        checkDestaque: ['👑 LÍDER', '👑 LÍDER'],
+        alertas: [
+            { label: '💯 NOTA DEZ!', texto: 'NOTA DEZ!', tema: 'tema-batevolta', modo: 'notadez', bg: '#16a34a', color: '#fff' },
+            { label: '👑 NOVA LÍDER!', texto: 'ASSUMIU A LIDERANÇA!', tema: 'tema-lider', modo: 'lider', bg: '#d97706', color: '#fff' },
+            { label: '🏆 CAMPEÃ 2027!', texto: 'CAMPEÃ DO CARNAVAL 2027!', tema: 'tema-campeao', modo: 'campea', bg: '#eab308', color: '#090d16' },
+            { label: '📉 PENALIDADE', texto: 'ATENÇÃO • PERDA DE DÉCIMOS!', tema: 'tema-eliminado', modo: null, bg: '#dc2626', color: '#fff' },
+            { label: '🎭 APURAÇÃO', texto: 'APURAÇÃO AO VIVO • GRUPO ESPECIAL', tema: 'tema-bigfone', modo: null, bg: '#7e22ce', color: '#fff' }
+        ]
     }
 };
 
+// =========================================================================
+// HELPERS COPA
+// =========================================================================
 function criarGrupoPadrao(letra) {
     if (letra === 'A') {
         return [
@@ -147,7 +242,7 @@ function obterEstadoCopa() {
     GRUPOS_LETRAS.forEach(l => grupos[l] = criarGrupoPadrao(l));
     return {
         titulo: "FIFA WOMEN'S WORLD CUP 2027",
-        subtitulo: "SORTEIO OFICIAL • GRUPO A",
+        subtitulo: "GRUPO A",
         textoSemPct: "AGUARDANDO",
         btnLista: "GRUPOS",
         grupos: grupos
@@ -155,7 +250,241 @@ function obterEstadoCopa() {
 }
 
 // =========================================================================
-// FUNÇÕES DO PAINEL DE CONTROLE
+// HELPERS CARNAVAL (DESFILE NA AVENIDA + APURAÇÃO 4 JURADOS)
+// =========================================================================
+function obterEstadoCarnaval(cid) {
+    const chave = `placar_dados_carnaval_v2_${cid}`;
+    const salvo = localStorage.getItem(chave);
+    if (salvo) return JSON.parse(salvo);
+
+    const cfgCidade = ESCOLAS_CARNAVAL[cid];
+    const dadosIniciais = {};
+    cfgCidade.escolas.forEach(nome => {
+        dadosIniciais[nome] = Array.from({ length: 9 }, () => [null, null, null, null]);
+    });
+    return dadosIniciais;
+}
+
+function calcularResumoQuesito(notas4, aplicarDescarte) {
+    const validas = notas4
+        .map((val, idx) => ({ val, idx }))
+        .filter(item => item.val !== null && !isNaN(item.val));
+
+    if (validas.length === 0) {
+        return { notas: notas4, indiceDescartado: null, somaQuesito: 0 };
+    }
+
+    let indiceDescartado = null;
+    if (aplicarDescarte && validas.length === 4) {
+        let menorObj = validas[0];
+        for (let i = 1; i < validas.length; i++) {
+            if (validas[i].val < menorObj.val) {
+                menorObj = validas[i];
+            }
+        }
+        indiceDescartado = menorObj.idx;
+    }
+
+    const somaQuesito = validas.reduce((acc, item) => {
+        if (item.idx === indiceDescartado) return acc;
+        return acc + item.val;
+    }, 0);
+
+    return { notas: notas4, indiceDescartado, somaQuesito };
+}
+
+function calcularTotalGeralEscola(matriz9x4, aplicarDescarte) {
+    let total = 0;
+    for (let q = 0; q < 9; q++) {
+        const notasQ = matriz9x4[q] || [null, null, null, null];
+        total += calcularResumoQuesito(notasQ, aplicarDescarte).somaQuesito;
+    }
+    return total;
+}
+
+function selecionarCidadeCarnaval(cid) {
+    cidadeCarnaval = cid;
+    localStorage.setItem('carnaval_cidade_ativa', cid);
+    quesitoCarnavalIdx = 0;
+    localStorage.setItem('carnaval_quesito_idx', '0');
+    carregarNoFormulario();
+    salvarDados();
+}
+
+function trocarSubmodoCarnaval(sub) {
+    submodoCarnaval = sub;
+    localStorage.setItem('carnaval_submodo', sub);
+    renderizarEscolasCarnaval();
+    salvarDados();
+}
+
+function selecionarEscolaAvenida(nome) {
+    document.getElementById('inp-escola-manual').value = nome;
+    const escolas = ESCOLAS_CARNAVAL[cidadeCarnaval].escolas;
+    const idx = escolas.indexOf(nome);
+    if (idx !== -1) {
+        document.getElementById('inp-tempo-avenida').value = `${idx + 1}ª Escola a Desfilar`;
+        const proximas = escolas.slice(idx + 1, idx + 4).join(' • ');
+        document.getElementById('inp-proximas-avenida').value = proximas ? `A seguir: ${proximas}` : 'Última escola da noite';
+    }
+    salvarDados();
+}
+
+function trocarQuesitoCarnaval(idx) {
+    quesitoCarnavalIdx = idx;
+    localStorage.setItem('carnaval_quesito_idx', String(idx));
+    carnavalVisaoGeral = false;
+    localStorage.setItem('carnaval_visao_geral', 'false');
+    renderizarEscolasCarnaval();
+    salvarDados();
+}
+
+function alternarVisaoClassificacao() {
+    carnavalVisaoGeral = !carnavalVisaoGeral;
+    localStorage.setItem('carnaval_visao_geral', String(carnavalVisaoGeral));
+    renderizarEscolasCarnaval();
+    salvarDados();
+}
+
+function atualizarNotaJurado(nomeEscola, juradoIdx, valorStr) {
+    escolaAtivaCarnaval = nomeEscola;
+    const estado = obterEstadoCarnaval(cidadeCarnaval);
+    const val = valorStr.trim() === '' ? null : parseFloat(valorStr.replace(',', '.'));
+    if (!estado[nomeEscola]) {
+        estado[nomeEscola] = Array.from({ length: 9 }, () => [null, null, null, null]);
+    }
+    estado[nomeEscola][quesitoCarnavalIdx][juradoIdx] = (val !== null && !isNaN(val)) ? val : null;
+
+    localStorage.setItem(`placar_dados_carnaval_v2_${cidadeCarnaval}`, JSON.stringify(estado));
+
+    const escolas = ESCOLAS_CARNAVAL[cidadeCarnaval].escolas;
+    const escIdx = escolas.indexOf(nomeEscola);
+    const resumoEl = document.getElementById(`resumo-esc-${escIdx}`);
+    if (resumoEl) {
+        const usarDescarte = document.getElementById('chk-descarte-carnaval')?.checked !== false;
+        const matriz = estado[nomeEscola];
+        const notasQ = matriz[quesitoCarnavalIdx];
+        const resumoQ = calcularResumoQuesito(notasQ, usarDescarte);
+        const totalGeral = calcularTotalGeralEscola(matriz, usarDescarte);
+        const descarteTxt = resumoQ.indiceDescartado !== null ? notasQ[resumoQ.indiceDescartado].toFixed(1) : '-';
+        resumoEl.innerText = `Descarte: ${descarteTxt} | Total: ${totalGeral.toFixed(1)}`;
+    }
+
+    salvarDados();
+}
+
+function aoTeclarNotaCarnaval(e, escIdx, jIdx) {
+    if (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey)) {
+        e.preventDefault();
+        const escolas = ESCOLAS_CARNAVAL[cidadeCarnaval].escolas;
+        atualizarNotaJurado(escolas[escIdx], jIdx, e.target.value);
+
+        // Desce para a escola seguinte no MESMO jurado; ao chegar na última, volta ao topo no PRÓXIMO jurado
+        let proxEsc = escIdx + 1;
+        let proxJ = jIdx;
+        if (proxEsc >= escolas.length) {
+            proxEsc = 0;
+            proxJ = (jIdx < 3) ? jIdx + 1 : 0;
+        }
+
+        escolaAtivaCarnaval = escolas[proxEsc];
+        salvarDados();
+
+        const proximoInput = document.getElementById(`nota-esc-${proxEsc}-j-${proxJ}`);
+        if (proximoInput) {
+            proximoInput.focus();
+            proximoInput.select();
+            if (proxEsc === 0) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                proximoInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    }
+}
+
+function resetarCarnaval() {
+    if (!confirm(`Zerar todas as notas de ${cidadeCarnaval.toUpperCase()}?`)) return;
+    localStorage.removeItem(`placar_dados_carnaval_v2_${cidadeCarnaval}`);
+    escolaAtivaCarnaval = null;
+    renderizarEscolasCarnaval();
+    salvarDados();
+}
+
+function renderizarEscolasCarnaval() {
+    const listaEl = document.getElementById('lista-escolas-carnaval');
+    if (!listaEl) return;
+
+    const cfgCidade = ESCOLAS_CARNAVAL[cidadeCarnaval];
+    const estado = obterEstadoCarnaval(cidadeCarnaval);
+    const usarDescarte = document.getElementById('chk-descarte-carnaval')?.checked !== false;
+
+    document.getElementById('btn-cid-sp').className = `btn-cidade ${cidadeCarnaval === 'sp' ? 'ativo' : ''}`;
+    document.getElementById('btn-cid-rj').className = `btn-cidade ${cidadeCarnaval === 'rj' ? 'ativo' : ''}`;
+
+    const isDesfile = (submodoCarnaval === 'desfile');
+    const btnSubDesf = document.getElementById('btn-sub-desfile');
+    const btnSubApur = document.getElementById('btn-sub-apuracao');
+    if (btnSubDesf) btnSubDesf.className = `btn-cidade ${isDesfile ? 'ativo' : ''}`;
+    if (btnSubApur) btnSubApur.className = `btn-cidade ${!isDesfile ? 'ativo' : ''}`;
+
+    const painelDesfile = document.getElementById('painel-carnaval-desfile');
+    const painelApuracao = document.getElementById('painel-carnaval-apuracao');
+    if (painelDesfile) painelDesfile.style.display = isDesfile ? 'block' : 'none';
+    if (painelApuracao) painelApuracao.style.display = isDesfile ? 'none' : 'block';
+
+    const selEscolaAv = document.getElementById('sel-escola-avenida');
+    if (selEscolaAv) {
+        const valorAtual = selEscolaAv.value;
+        selEscolaAv.innerHTML = `<option value="">-- Selecione a escola --</option>` +
+            cfgCidade.escolas.map((esc, i) => `<option value="${esc}">${i + 1}ª • ${esc}</option>`).join('');
+        if (cfgCidade.escolas.includes(valorAtual)) selEscolaAv.value = valorAtual;
+    }
+
+    if (isDesfile) return;
+
+    const btnVisao = document.getElementById('btn-visao-classificacao');
+    if (btnVisao) {
+        btnVisao.className = `btn-visao-geral ${carnavalVisaoGeral ? 'ativo' : ''}`;
+        btnVisao.innerText = carnavalVisaoGeral
+            ? '📋 Voltar para Notas do Quesito no Placar'
+            : '📊 Mostrar Classificação Geral no Placar';
+    }
+
+    const tabsQuesitos = document.getElementById('tabs-quesitos-carnaval');
+    tabsQuesitos.innerHTML = cfgCidade.quesitos.map((q, i) => `
+        <button class="btn-quesito ${(!carnavalVisaoGeral && i === quesitoCarnavalIdx) ? 'ativo' : ''}" onclick="trocarQuesitoCarnaval(${i})" title="${q}">
+            ${i + 1}. ${q}
+        </button>
+    `).join('');
+
+    listaEl.innerHTML = cfgCidade.escolas.map((nome, idx) => {
+        const matriz = estado[nome] || Array.from({ length: 9 }, () => [null, null, null, null]);
+        const notasQ = matriz[quesitoCarnavalIdx] || [null, null, null, null];
+        const resumoQ = calcularResumoQuesito(notasQ, usarDescarte);
+        const totalGeral = calcularTotalGeralEscola(matriz, usarDescarte);
+        const descarteTxt = resumoQ.indiceDescartado !== null ? notasQ[resumoQ.indiceDescartado].toFixed(1) : '-';
+
+        const inputsHtml = [0, 1, 2, 3].map(jIdx => {
+            const v = (notasQ[jIdx] !== null && notasQ[jIdx] !== undefined) ? notasQ[jIdx] : '';
+            return `<input type="text" inputmode="decimal" id="nota-esc-${idx}-j-${jIdx}" placeholder="J${jIdx+1}" value="${v}" onfocus="this.select()" onkeydown="aoTeclarNotaCarnaval(event, ${idx}, ${jIdx})" oninput="atualizarNotaJurado('${nome}', ${jIdx}, this.value)">`;
+        }).join('');
+
+        return `
+        <div class="escola-jurados-box">
+            <div class="escola-jurados-top">
+                <span class="escola-nome-ctrl">${idx + 1}º • ${nome}</span>
+                <span class="escola-pontos-ctrl" id="resumo-esc-${idx}">Descarte: ${descarteTxt} | Total: ${totalGeral.toFixed(1)}</span>
+            </div>
+            <div class="jurados-inputs-grid">
+                ${inputsHtml}
+            </div>
+        </div>`;
+    }).join('');
+}
+
+// =========================================================================
+// CONTROLE PRINCIPAL
 // =========================================================================
 function trocarModo(novoModo) {
     modoAtual = novoModo;
@@ -170,7 +499,7 @@ function selecionarGrupoCopa(letra) {
     localStorage.setItem('copa_grupo_ativo', letra);
 
     const estadoCopa = obterEstadoCopa();
-    document.getElementById('inp-subtitulo').value = `SORTEIO OFICIAL • GRUPO ${letra}`;
+    document.getElementById('inp-subtitulo').value = `GRUPO ${letra}`;
     itens = estadoCopa.grupos[letra] || criarGrupoPadrao(letra);
 
     renderizarTabsGrupos();
@@ -216,39 +545,34 @@ function carregarNoFormulario() {
     }
 
     const isCopa = (modoAtual === 'copa');
-    const secGrupos = document.getElementById('secao-grupos-copa');
-    const opBbb = document.getElementById('opcoes-bbb-extra');
-    const opCopa = document.getElementById('opcoes-copa-extra');
-    const secBarra = document.getElementById('secao-barra-inferior');
-    const btnAdd = document.getElementById('btn-add-item');
-    const secLista = document.getElementById('secao-lista-geral');
-    const secAlertas = document.getElementById('secao-alertas');
-    const secCabecalho = document.getElementById('secao-cabecalho');
+    const isCarnaval = (modoAtual === 'carnaval');
+    const isBBB = (modoAtual === 'bbb');
 
-    if (secCabecalho) secCabecalho.style.display = isCopa ? 'none' : 'block';
-    if (secGrupos) secGrupos.style.display = isCopa ? 'block' : 'none';
-    if (opBbb) opBbb.style.display = isCopa ? 'none' : 'grid';
-    if (opCopa) opCopa.style.display = isCopa ? 'block' : 'none';
-    if (secBarra) secBarra.style.display = isCopa ? 'none' : 'block';
-    if (btnAdd) btnAdd.style.display = isCopa ? 'none' : 'inline-block';
-    if (secLista) secLista.style.display = isCopa ? 'none' : 'block';
-    if (secAlertas) secAlertas.style.display = isCopa ? 'none' : 'block';
-    if (btnSalvar) btnSalvar.style.display = isCopa ? 'none' : 'block';
+    document.getElementById('secao-grupos-copa').style.display = isCopa ? 'block' : 'none';
+    document.getElementById('secao-carnaval').style.display = isCarnaval ? 'block' : 'none';
+    document.getElementById('secao-cabecalho').style.display = isBBB ? 'block' : 'none';
+    document.getElementById('secao-cards-centrais').style.display = isCopa || isBBB ? 'block' : 'none';
+    document.getElementById('opcoes-bbb-extra').style.display = isBBB ? 'grid' : 'none';
+    document.getElementById('opcoes-copa-extra').style.display = isCopa ? 'block' : 'none';
+    document.getElementById('secao-barra-inferior').style.display = isBBB ? 'block' : 'none';
+    document.getElementById('btn-add-item').style.display = isBBB ? 'inline-block' : 'none';
+    document.getElementById('secao-lista-geral').style.display = isBBB ? 'block' : 'none';
+    document.getElementById('secao-alertas').style.display = isBBB ? 'block' : 'none';
+    if (btnSalvar) btnSalvar.style.display = isBBB ? 'block' : 'none';
 
     if (isCopa) {
         renderizarTabsGrupos();
         const estadoCopa = obterEstadoCopa();
         document.getElementById('sec-participantes-titulo').innerText = `Seleções do Grupo ${grupoAtualCopa}`;
-        document.getElementById('inp-titulo').value = estadoCopa.titulo || "COPA DO MUNDO FEMININA 2027";
-        document.getElementById('inp-subtitulo').value = `SORTEIO OFICIAL • GRUPO ${grupoAtualCopa}`;
+        document.getElementById('inp-titulo').value = estadoCopa.titulo || "FIFA WOMEN'S WORLD CUP 2027";
+        document.getElementById('inp-subtitulo').value = `GRUPO ${grupoAtualCopa}`;
         if (document.getElementById('inp-sem-pct-copa')) {
             document.getElementById('inp-sem-pct-copa').value = estadoCopa.textoSemPct || "AGUARDANDO";
         }
-        if (document.getElementById('inp-btn-lista-copa')) {
-            document.getElementById('inp-btn-lista-copa').value = estadoCopa.btnLista || "GRUPOS";
-        }
         itens = estadoCopa.grupos[grupoAtualCopa] || criarGrupoPadrao(grupoAtualCopa);
         renderizarItensForm();
+    } else if (isCarnaval) {
+        renderizarEscolasCarnaval();
     } else {
         document.getElementById('sec-participantes-titulo').innerText = '2. Emparedados / Finalistas (2 a 4 pessoas)';
         const salvo = localStorage.getItem('placar_dados_bbb');
@@ -315,7 +639,6 @@ function marcarStatus(idx, tipo, checked) {
     renderizarItensForm();
 }
 
-
 function renderizarItensForm() {
     const container = document.getElementById('lista-itens');
     if (!container) return;
@@ -323,7 +646,6 @@ function renderizarItensForm() {
     if (modoAtual === 'copa') {
         document.getElementById('sec-participantes-titulo').innerText = `Seleções do Grupo ${grupoAtualCopa}`;
         
-        // Mapeia todos os países que já foram escolhidos em OUTROS grupos
         const estadoCopa = obterEstadoCopa();
         const paisesAlocados = {};
         GRUPOS_LETRAS.forEach(letra => {
@@ -377,7 +699,7 @@ function renderizarItensForm() {
                 <div style="display:flex; align-items:center; gap:10px;">
                     ${temPais ? `<img src="${p.foto}" style="width:36px; height:24px; border-radius:4px; object-fit:cover; flex-shrink:0; border: 1px solid rgba(255,255,255,0.2);">` : ''}
                     <select onchange="selecionarPaisPote(${idx}, this.value)">
-                        <option value="">Selecione a seleção do Pote ${poteNum}</option>
+                        <option value="">-- Selecione a seleção do Pote ${poteNum} --</option>
                         ${opcoesPote}
                     </select>
                 </div>
@@ -386,7 +708,6 @@ function renderizarItensForm() {
         return;
     }
 
-    // MODO BBB
     const cfg = CONFIG_MODOS.bbb;
     container.innerHTML = itens.map((p, idx) => {
         const textoElim = (p.genero === 'A') ? cfg.checkElim[1] : cfg.checkElim[0];
@@ -456,9 +777,11 @@ function removerItem(idx) {
 }
 
 function salvarDados(alertaExtra = null) {
-    if (!document.getElementById('inp-titulo')) return;
+    if (!document.getElementById('sel-modo')) return;
     const cfg = CONFIG_MODOS[modoAtual];
+    const salvoAtivoAnterior = JSON.parse(localStorage.getItem('placar_universal_ativo') || '{}');
 
+    // SALVAMENTO MODO COPA
     if (modoAtual === 'copa') {
         const estadoCopa = obterEstadoCopa();
         estadoCopa.titulo = document.getElementById('inp-titulo').value;
@@ -466,23 +789,8 @@ function salvarDados(alertaExtra = null) {
         if (document.getElementById('inp-sem-pct-copa')) {
             estadoCopa.textoSemPct = document.getElementById('inp-sem-pct-copa').value;
         }
-        if (document.getElementById('inp-btn-lista-copa')) {
-            estadoCopa.btnLista = document.getElementById('inp-btn-lista-copa').value || "GRUPOS";
-        }
         estadoCopa.grupos[grupoAtualCopa] = itens;
-
         localStorage.setItem('placar_dados_copa_v2', JSON.stringify(estadoCopa));
-
-        const resumoGrupos = [];
-        GRUPOS_LETRAS.forEach(letra => {
-            (estadoCopa.grupos[letra] || []).forEach(sel => {
-                if (sel.nome && sel.nome !== 'A Definir') {
-                    resumoGrupos.push({ nome: sel.nome, status: `GRUPO ${letra}` });
-                }
-            });
-        });
-
-        const salvoAtivoAnterior = JSON.parse(localStorage.getItem('placar_universal_ativo') || '{}');
 
         const payloadCopa = {
             modo: 'copa',
@@ -497,10 +805,10 @@ function salvarDados(alertaExtra = null) {
             mostrarPorcentagem: false,
             textoSemPct: estadoCopa.textoSemPct,
             mostrarDinamica: false,
-            btnLista: estadoCopa.btnLista,
+            btnLista: "GRUPOS",
             barra: [],
             itens: itens,
-            listaGeral: resumoGrupos,
+            listaGeral: [],
             alerta: alertaExtra || salvoAtivoAnterior.alerta || null
         };
 
@@ -508,6 +816,99 @@ function salvarDados(alertaExtra = null) {
         return;
     }
 
+    // SALVAMENTO MODO CARNAVAL
+    if (modoAtual === 'carnaval') {
+        const cfgCidade = ESCOLAS_CARNAVAL[cidadeCarnaval];
+
+        // Sub-modo 1: Desfile na Avenida
+        if (submodoCarnaval === 'desfile') {
+            const escolaNome = (document.getElementById('inp-escola-manual')?.value || '').trim() || 'AGUARDANDO DESFILE';
+            const enredo = (document.getElementById('inp-enredo-avenida')?.value || '').trim();
+            const statusAv = (document.getElementById('inp-status-avenida')?.value || 'NA AVENIDA AGORA').trim();
+            const tempoAv = (document.getElementById('inp-tempo-avenida')?.value || '').trim();
+            const proximasAv = (document.getElementById('inp-proximas-avenida')?.value || '').trim();
+
+            const payloadDesfile = {
+                modo: 'carnaval',
+                tema: 'carnaval',
+                btnLista: "DESFILE",
+                titulo: cfgCidade.titulo,
+                subtitulo: statusAv.toUpperCase(),
+                carnavalDesfile: {
+                    escola: escolaNome,
+                    enredo: enredo,
+                    status: statusAv,
+                    tempo: tempoAv,
+                    proximas: proximasAv
+                },
+                mostrarPorcentagem: false,
+                mostrarDinamica: false,
+                itens: [],
+                listaGeral: [],
+                alerta: null
+            };
+
+            localStorage.setItem('placar_universal_ativo', JSON.stringify(payloadDesfile));
+            return;
+        }
+
+        // Sub-modo 2: Apuração de Notas
+        const estadoCarnaval = obterEstadoCarnaval(cidadeCarnaval);
+        const usarDescarte = document.getElementById('chk-descarte-carnaval')?.checked !== false;
+        const nomeQuesitoAtual = cfgCidade.quesitos[quesitoCarnavalIdx] || "Apuração";
+
+        // Lista na ORDEM DE DESFILE (para lançar notas sem as linhas ficarem pulando)
+        const ordemDesfileLista = cfgCidade.escolas.map((nome, ordemDesfile) => {
+            const matriz = estadoCarnaval[nome] || Array.from({ length: 9 }, () => [null, null, null, null]);
+            const notasQ = matriz[quesitoCarnavalIdx] || [null, null, null, null];
+            const resumoQ = calcularResumoQuesito(notasQ, usarDescarte);
+            const totalGeral = calcularTotalGeralEscola(matriz, usarDescarte);
+
+            return {
+                nome,
+                ordemDesfile,
+                notas: resumoQ.notas,
+                indiceDescartado: resumoQ.indiceDescartado,
+                somaQuesito: resumoQ.somaQuesito,
+                totalGeral
+            };
+        });
+
+        // Lista ORDENADA POR PONTOS (apenas para a tela de Classificação Geral)
+        const rankingOrdenado = [...ordemDesfileLista].sort((a, b) => {
+            if (Math.abs(b.totalGeral - a.totalGeral) > 0.001) return b.totalGeral - a.totalGeral;
+            return a.ordemDesfile - b.ordemDesfile;
+        });
+
+        const payloadCarnaval = {
+            modo: 'carnaval',
+            tema: 'carnaval',
+            btnLista: "CLASSIFICAÇÃO",
+            titulo: cfgCidade.titulo,
+            subtitulo: carnavalVisaoGeral
+                ? `CLASSIFICAÇÃO GERAL • APÓS ${quesitoCarnavalIdx + 1}º QUESITO`
+                : `QUESITO ${quesitoCarnavalIdx + 1}/9: ${nomeQuesitoAtual.toUpperCase()}${usarDescarte ? ' (DESCARTE)' : ''}`,
+            carnavalData: {
+                visaoGeral: carnavalVisaoGeral,
+                quesitoNome: nomeQuesitoAtual,
+                campeas: cfgCidade.campeas,
+                rebaixadas: cfgCidade.rebaixadas,
+                escolaDestaque: escolaAtivaCarnaval,
+                ordemDesfile: ordemDesfileLista,
+                ranking: rankingOrdenado
+            },
+            mostrarPorcentagem: false,
+            mostrarDinamica: false,
+            itens: [],
+            listaGeral: [],
+            alerta: alertaExtra || salvoAtivoAnterior.alerta || null
+        };
+
+        localStorage.setItem('placar_universal_ativo', JSON.stringify(payloadCarnaval));
+        return;
+    }
+
+    // SALVAMENTO MODO BBB
     const linhas = document.getElementById('inp-lista-geral').value.split('\n').filter(l => l.trim() !== '');
     const listaFormatada = linhas.map(linha => {
         const partes = linha.split(',');
@@ -556,24 +957,38 @@ function dispararAlertaModo(idxAlerta) {
     let fotoAlerta = "";
     let textoFinal = a.texto;
 
-    if (a.modo === 'eliminado') {
-        const elim = itens.find(p => p.eliminado) || [...itens].sort((x, y) => y.pct - x.pct)[0];
-        if (elim) {
-            const sufixo = (elim.genero === 'A') ? cfg.checkElim[1] : cfg.checkElim[0];
-            fotoAlerta = elim.foto;
-            textoFinal = `${elim.nome} ${sufixo}!`;
+    if (modoAtual === 'carnaval') {
+        const ativo = JSON.parse(localStorage.getItem('placar_universal_ativo') || '{}');
+        const ranking = ativo.carnavalData?.ranking || [];
+        const lider = ranking[0] || null;
+        if (a.modo === 'notadez') {
+            const dez = ranking.find(e => e.notas && e.notas.includes(10));
+            textoFinal = dez ? `💯 NOTA DEZ • ${dez.nome}!` : '💯 NOTA DEZ!';
+        } else if (a.modo === 'lider' && lider) {
+            textoFinal = `👑 ${lider.nome} NA LIDERANÇA!`;
+        } else if (a.modo === 'campea' && lider) {
+            textoFinal = `🏆 ${lider.nome} CAMPEÃ 2027!`;
         }
-    } else if (a.modo === 'salvo') {
-        const salvo = itens.find(p => p.salvo) || itens[itens.length - 1];
-        if (salvo) {
-            fotoAlerta = salvo.foto;
-            textoFinal = `${salvo.nome} • ${a.texto}`;
-        }
-    } else if (a.modo === 'campeao') {
-        const camp = itens.find(p => p.campeao) || itens[0];
-        if (camp) {
-            fotoAlerta = camp.foto;
-            textoFinal = `🏆 ${camp.nome} ${(camp.genero === 'A') ? 'CAMPEÃ!' : 'CAMPEÃO!'}`;
+    } else if (modoAtual === 'bbb') {
+        if (a.modo === 'eliminado') {
+            const elim = itens.find(p => p.eliminado) || [...itens].sort((x, y) => y.pct - x.pct)[0];
+            if (elim) {
+                const sufixo = (elim.genero === 'A') ? cfg.checkElim[1] : cfg.checkElim[0];
+                fotoAlerta = elim.foto;
+                textoFinal = `${elim.nome} ${sufixo}!`;
+            }
+        } else if (a.modo === 'salvo') {
+            const salvo = itens.find(p => p.salvo) || itens[itens.length - 1];
+            if (salvo) {
+                fotoAlerta = salvo.foto;
+                textoFinal = `${salvo.nome} • ${a.texto}`;
+            }
+        } else if (a.modo === 'campeao') {
+            const camp = itens.find(p => p.campeao) || itens[0];
+            if (camp) {
+                fotoAlerta = camp.foto;
+                textoFinal = `🏆 ${camp.nome} ${(camp.genero === 'A') ? 'CAMPEÃ!' : 'CAMPEÃO!'}`;
+            }
         }
     }
 
@@ -586,7 +1001,7 @@ function dispararAlertaModo(idxAlerta) {
 }
 
 function abrirPlacar() {
-    window.open('placar.html', '_blank', 'width=700,height=450');
+    window.open('placar.html', '_blank', 'width=700,height=520');
 }
 
 // =========================================================================
@@ -607,12 +1022,7 @@ function carregarEstado() {
         textoSemPct: "AO VIVO",
         mostrarDinamica: true,
         btnLista: "LISTA",
-        barra: [
-            { label: "INFO 1", valor: "-" },
-            { label: "INFO 2", valor: "-" },
-            { label: "INFO 3", valor: "-" },
-            { label: "INFO 4", valor: "-" }
-        ],
+        barra: [],
         itens: [],
         listaGeral: [],
         alerta: null
@@ -630,6 +1040,14 @@ function renderizar() {
     document.getElementById('txt-subtitulo').innerText = dados.subtitulo || "";
     const btnCasaEl = document.getElementById('btn-casa');
     if (btnCasaEl) btnCasaEl.innerText = dados.btnLista || "LISTA";
+
+    const dinBar = document.getElementById('dinamica-bar');
+    dinBar.style.display = dados.mostrarDinamica ? 'grid' : 'none';
+    const barra = dados.barra || [];
+    for (let i = 0; i < 4; i++) {
+        document.getElementById(`lbl-bar-${i+1}`).innerText = barra[i]?.label || "";
+        document.getElementById(`val-bar-${i+1}`).innerText = barra[i]?.valor || "-";
+    }
 
     // Barra fixa da Repescagem (apenas no Modo Copa)
     const repBar = document.getElementById('repescagem-bar');
@@ -651,76 +1069,202 @@ function renderizar() {
             repBar.style.display = 'none';
         }
     }
-    const dinBar = document.getElementById('dinamica-bar');
-    dinBar.style.display = dados.mostrarDinamica ? 'grid' : 'none';
-    const barra = dados.barra || [];
-    for (let i = 0; i < 4; i++) {
-        document.getElementById(`lbl-bar-${i+1}`).innerText = barra[i]?.label || "";
-        document.getElementById(`val-bar-${i+1}`).innerText = barra[i]?.valor || "-";
-    }
 
-    const lista = dados.itens || [];
     const container = document.getElementById('paredao-container');
-    container.className = 'paredao-grid ' + (
-        lista.length === 2 ? 'duplo' :
-        lista.length === 4 ? 'quadruplo' : 'triplo'
-    );
+    const globoContainer = document.getElementById('carnaval-globo-container');
 
-    const maxPct = Math.max(...lista.map(p => parseFloat(p.pct) || 0));
-    const temDestaque = lista.some(p => p.campeao);
-    const lblStatus = dados.labelsStatus || { salvo: '🍀 ESCAPOU', elim: ['ELIMINADO', 'ELIMINADA'], destaque: ['🏆 CAMPEÃO', '🏆 CAMPEÃ'] };
+    // RENDERIZAÇÃO MODO CARNAVAL - DESFILE NA AVENIDA
+    if (dados.modo === 'carnaval' && dados.carnavalDesfile) {
+        container.style.display = 'none';
+        globoContainer.style.display = 'flex';
+        const d = dados.carnavalDesfile;
 
-    container.innerHTML = lista.map(p => {
-        const pctNum = parseFloat(p.pct) || 0;
-        const isCampeao = Boolean(p.campeao);
-        const isSalvo = Boolean(p.salvo);
-        const isMaisVotado = !temDestaque && !isSalvo && dados.mostrarPorcentagem && pctNum > 0 && pctNum === maxPct;
-        const fotoUrl = (p.foto && p.foto.trim() !== "") ? p.foto : FALLBACK_FOTO;
-
-        const textoEliminado = (p.genero === 'A') ? lblStatus.elim[1] : lblStatus.elim[0];
-        const textoCampeao = (p.genero === 'A') ? lblStatus.destaque[1] : lblStatus.destaque[0];
-
-        let tagStatusHtml = '';
-        if (isCampeao) {
-            tagStatusHtml = `<span class="tag-campeao">${textoCampeao}</span>`;
-        } else if (isSalvo) {
-            tagStatusHtml = `<span class="tag-salvo">${lblStatus.salvo}</span>`;
-        } else if (p.eliminado) {
-            tagStatusHtml = `<span class="tag-eliminado">${textoEliminado}</span>`;
-        }
-
-        const labelSemPct = isSalvo ? "CONFIRMADO" : (dados.textoSemPct || "").trim();
-
-        let rodapeCardHtml = '';
-        if (dados.mostrarPorcentagem) {
-            rodapeCardHtml = `
-                <div class="porcentagem-box">${pctNum.toFixed(2).replace('.', ',')}%</div>
-                <div class="barra-votos-bg"><div class="barra-votos-fill" style="width: ${Math.min(100, pctNum)}%;"></div></div>
-            `;
-        } else if (labelSemPct !== "") {
-            rodapeCardHtml = `<div class="status-sem-pct">${labelSemPct}</div>`;
-        }
-
-        const classesCard = [
-            'emparedado-card',
-            isCampeao ? 'campeao' : '',
-            isSalvo ? 'salvo' : '',
-            isMaisVotado ? 'mais-votado' : '',
-            (!isCampeao && !isSalvo && p.eliminado) ? 'eliminado' : ''
-        ].filter(Boolean).join(' ');
-
-        return `
-            <div class="${classesCard}">
-                <span class="badge-indicacao">${p.indicacao || ''}</span>
-                <div class="foto-wrapper">
-                    <img src="${fotoUrl}" class="foto-participante" onerror="this.src='${FALLBACK_FOTO}'">
-                    ${tagStatusHtml}
+        globoContainer.innerHTML = `
+            <div class="avenida-card">
+                <div class="avenida-top">
+                    <span class="avenida-badge">${d.status || 'NA AVENIDA'}</span>
+                    ${d.tempo ? `<span class="avenida-tempo">${d.tempo}</span>` : ''}
                 </div>
-                <span class="nome-participante">${p.nome || ''}</span>
-                ${rodapeCardHtml}
+                <div class="avenida-escola">${d.escola}</div>
+                ${d.enredo ? `<div class="avenida-enredo">“${d.enredo}”</div>` : ''}
+                ${d.proximas ? `<div class="avenida-proximas">${d.proximas}</div>` : ''}
             </div>
         `;
-    }).join('');
+    } else if (dados.modo === 'carnaval' && dados.carnavalData) {
+        // RENDERIZAÇÃO MODO CARNAVAL - APURAÇÃO (ESTILO GLOBO)
+        container.style.display = 'none';
+        globoContainer.style.display = 'flex';
+
+        const cData = dados.carnavalData;
+        const totalEscolas = cData.ranking.length;
+
+        if (cData.visaoGeral) {
+            const headerHtml = `
+                <div class="globo-table-header modo-geral">
+                    <span style="text-align:center;">POS</span>
+                    <span>ESCOLA DE SAMBA</span>
+                    <span style="text-align:center;">SITUAÇÃO</span>
+                    <span style="text-align:center;">TOTAL GERAL</span>
+                </div>`;
+
+            const rowsHtml = cData.ranking.map((esc, idx) => {
+                const pos = idx + 1;
+                const temPontos = esc.totalGeral > 0;
+                const isLider = temPontos && pos === 1;
+                const isCampeas = temPontos && pos <= cData.campeas;
+                const isRebaixada = temPontos && pos > totalEscolas - cData.rebaixadas;
+
+                let situacao = 'GRUPO ESPECIAL';
+                if (isLider) situacao = '👑 CAMPEÃ / LÍDER';
+                else if (isCampeas) situacao = '⭐ DESFILE DAS CAMPEÃS';
+                else if (isRebaixada) situacao = '🔻 ZONA DE REBAIXAMENTO';
+
+                const rowClasses = [
+                    'globo-row modo-geral',
+                    isLider ? 'lider' : '',
+                    isCampeas ? 'zona-campeas' : '',
+                    isRebaixada ? 'zona-rebaixamento' : ''
+                ].filter(Boolean).join(' ');
+
+                return `
+                    <div class="${rowClasses}" data-escola="${esc.nome}">
+                        <span class="globo-pos">${pos}º</span>
+                        <span class="globo-escola">${esc.nome}</span>
+                        <span style="text-align:center; font-size:0.66rem; font-weight:800; color:#cbd5e1;">${situacao}</span>
+                        <span class="globo-total-geral">${esc.totalGeral.toFixed(1)}</span>
+                    </div>`;
+            }).join('');
+
+            globoContainer.innerHTML = headerHtml + rowsHtml;
+        } else {
+            const listaOrdem = cData.ordemDesfile || cData.ranking;
+            const headerHtml = `
+                <div class="globo-table-header">
+                    <span style="text-align:center;">ORD</span>
+                    <span>ESCOLA DE SAMBA</span>
+                    <span style="text-align:center;">JUR 1</span>
+                    <span style="text-align:center;">JUR 2</span>
+                    <span style="text-align:center;">JUR 3</span>
+                    <span style="text-align:center;">JUR 4</span>
+                    <span style="text-align:center;">DESCARTE</span>
+                    <span style="text-align:center;">TOTAL</span>
+                </div>`;
+
+            const rowsHtml = listaOrdem.map((esc, idx) => {
+                const pos = idx + 1;
+                const isDestaqueAtivo = (cData.escolaDestaque === esc.nome);
+
+                const notasBoxes = [0, 1, 2, 3].map(jIdx => {
+                    const n = esc.notas[jIdx];
+                    const isDescartada = (esc.indiceDescartado === jIdx);
+                    const isDez = (n === 10 && !isDescartada);
+                    const txt = (n !== null && n !== undefined) ? n.toFixed(1) : '-';
+                    const cls = [
+                        'globo-nota-box',
+                        isDez ? 'nota-dez' : '',
+                        isDescartada ? 'descartada' : ''
+                    ].filter(Boolean).join(' ');
+                    return `<span class="${cls}">${txt}</span>`;
+                }).join('');
+
+                const notaDescartadaVal = (esc.indiceDescartado !== null && esc.notas[esc.indiceDescartado] !== null)
+                    ? esc.notas[esc.indiceDescartado].toFixed(1)
+                    : '-';
+
+                return `
+                    <div class="globo-row ${isDestaqueAtivo ? 'lider' : ''}" data-escola="${esc.nome}">
+                        <span class="globo-pos">${pos}º</span>
+                        <span class="globo-escola">${esc.nome}</span>
+                        ${notasBoxes}
+                        <span class="globo-descarte-box">${notaDescartadaVal}</span>
+                        <span class="globo-total-geral">${esc.totalGeral.toFixed(1)}</span>
+                    </div>`;
+            }).join('');
+
+            globoContainer.innerHTML = headerHtml + rowsHtml;
+        }
+
+        if (cData.escolaDestaque && cData.escolaDestaque !== ultimaEscolaScrollada) {
+            ultimaEscolaScrollada = cData.escolaDestaque;
+            const listaBase = cData.visaoGeral ? cData.ranking : (cData.ordemDesfile || cData.ranking);
+            if (listaBase[0] && listaBase[0].nome === cData.escolaDestaque) {
+                globoContainer.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                const linhaAlvo = globoContainer.querySelector(`[data-escola="${cData.escolaDestaque}"]`);
+                if (linhaAlvo) {
+                    linhaAlvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        } else if (!cData.escolaDestaque) {
+            ultimaEscolaScrollada = null;
+        }
+    } else {
+        // RENDERIZAÇÃO BBB & COPA (CARDS CENTRAIS)
+        if (globoContainer) globoContainer.style.display = 'none';
+        container.style.display = 'grid';
+
+        const lista = dados.itens || [];
+        container.className = 'paredao-grid ' + (
+            lista.length === 2 ? 'duplo' :
+            lista.length === 4 ? 'quadruplo' : 'triplo'
+        );
+
+        const maxPct = Math.max(...lista.map(p => parseFloat(p.pct) || 0));
+        const temDestaque = lista.some(p => p.campeao);
+        const lblStatus = dados.labelsStatus || { salvo: '🍀 ESCAPOU', elim: ['ELIMINADO', 'ELIMINADA'], destaque: ['🏆 CAMPEÃO', '🏆 CAMPEÃ'] };
+
+        container.innerHTML = lista.map(p => {
+            const pctNum = parseFloat(p.pct) || 0;
+            const isCampeao = Boolean(p.campeao);
+            const isSalvo = Boolean(p.salvo);
+            const isMaisVotado = !temDestaque && !isSalvo && dados.mostrarPorcentagem && pctNum > 0 && pctNum === maxPct;
+            const fotoUrl = (p.foto && p.foto.trim() !== "") ? p.foto : FALLBACK_FOTO;
+
+            const textoEliminado = (p.genero === 'A') ? lblStatus.elim[1] : lblStatus.elim[0];
+            const textoCampeao = (p.genero === 'A') ? lblStatus.destaque[1] : lblStatus.destaque[0];
+
+            let tagStatusHtml = '';
+            if (isCampeao) {
+                tagStatusHtml = `<span class="tag-campeao">${textoCampeao}</span>`;
+            } else if (isSalvo) {
+                tagStatusHtml = `<span class="tag-salvo">${lblStatus.salvo}</span>`;
+            } else if (p.eliminado) {
+                tagStatusHtml = `<span class="tag-eliminado">${textoEliminado}</span>`;
+            }
+
+            const labelSemPct = isSalvo ? "CONFIRMADO" : (dados.textoSemPct || "").trim();
+
+            let rodapeCardHtml = '';
+            if (dados.mostrarPorcentagem) {
+                rodapeCardHtml = `
+                    <div class="porcentagem-box">${pctNum.toFixed(2).replace('.', ',')}%</div>
+                    <div class="barra-votos-bg"><div class="barra-votos-fill" style="width: ${Math.min(100, pctNum)}%;"></div></div>
+                `;
+            } else if (labelSemPct !== "") {
+                rodapeCardHtml = `<div class="status-sem-pct">${labelSemPct}</div>`;
+            }
+
+            const classesCard = [
+                'emparedado-card',
+                isCampeao ? 'campeao' : '',
+                isSalvo ? 'salvo' : '',
+                isMaisVotado ? 'mais-votado' : '',
+                (!isCampeao && !isSalvo && p.eliminado) ? 'eliminado' : ''
+            ].filter(Boolean).join(' ');
+
+            return `
+                <div class="${classesCard}">
+                    <span class="badge-indicacao">${p.indicacao || ''}</span>
+                    <div class="foto-wrapper">
+                        <img src="${fotoUrl}" class="foto-participante" onerror="this.src='${FALLBACK_FOTO}'">
+                        ${tagStatusHtml}
+                    </div>
+                    <span class="nome-participante">${p.nome || ''}</span>
+                    ${rodapeCardHtml}
+                </div>
+            `;
+        }).join('');
+    }
 
     const listaCasaEl = document.getElementById('lista-casa');
     if (listaCasaEl) {
@@ -775,11 +1319,24 @@ if (document.getElementById('card-principal')) {
     if (btnCasa && painelCasa) {
         btnCasa.addEventListener('click', (e) => {
             e.stopPropagation();
+            const estadoAtual = carregarEstado();
+            if (estadoAtual.modo === 'carnaval' && estadoAtual.carnavalData) {
+                ultimaEscolaScrollada = null;
+                const novoEstadoGeral = !estadoAtual.carnavalData.visaoGeral;
+                localStorage.setItem('carnaval_visao_geral', String(novoEstadoGeral));
+                estadoAtual.carnavalData.visaoGeral = novoEstadoGeral;
+                estadoAtual.subtitulo = novoEstadoGeral
+                    ? 'CLASSIFICAÇÃO GERAL'
+                    : `QUESITO: ${estadoAtual.carnavalData.quesitoNome.toUpperCase()}`;
+                localStorage.setItem('placar_universal_ativo', JSON.stringify(estadoAtual));
+                btnCasa.classList.toggle('ativa', novoEstadoGeral);
+                renderizar();
+                return;
+            }
             painelCasa.classList.toggle('aberto');
             btnCasa.classList.toggle('ativa');
         });
     }
-
     const mediaShowcase = document.getElementById('media-showcase');
     const cardPrincipal = document.getElementById('card-principal');
 

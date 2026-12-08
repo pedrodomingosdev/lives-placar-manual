@@ -1,70 +1,76 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="referrer" content="no-referrer">
-    <title>Placar Universal - OBS</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+    <title>Placar Ao Vivo OBS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
-    <div id="media-showcase" title="Clique para fechar ou pressione ESC"></div>
+    <div id="media-showcase"></div>
 
     <div class="container tema-bbb" id="card-principal">
-        <div id="camada-animacao" class="tela-anim">
-            <img id="img-anim" src="" alt="" style="display: none;">
-            <span id="texto-anim">ATENÇÃO!</span>
-        </div>
-
-        <div class="branding-bar">
-            <div class="brand-left">
-                <img src="logo_canal.png" class="canal-logo" onerror="this.style.display='none'">
-                <div class="info-jogo">
-                    <span id="txt-titulo" class="txt-torneio">PLACAR AO VIVO</span>
-                    <span id="txt-subtitulo" class="txt-estadio">ACOMPANHE EM TEMPO REAL</span>
+        <div class="header">
+            <div class="header-left">
+                <img src="logo_canal.png" alt="Logo" class="canal-logo" onerror="this.style.display='none'">
+                <div class="titulo-grupo">
+                    <h1 id="txt-titulo">AO VIVO</h1>
+                    <p id="txt-subtitulo">CARREGANDO...</p>
                 </div>
             </div>
             <div class="top-controls">
                 <button id="btn-casa" class="btn-topo" title="Expandir Lista">LISTA</button>
-                <div class="badge-live-stream"><span class="dot-live-stream"></span>LIVE</div>
+                <div class="live-badge">
+                    <span class="dot"></span>
+                    <span>LIVE</span>
+                </div>
             </div>
         </div>
 
-        <div id="paredao-container" class="paredao-grid triplo"></div>
-
-        <div class="dinamica-bar" id="dinamica-bar">
-            <div class="dinamica-item">
-                <span class="dinamica-cargo cargo-lider" id="lbl-bar-1">-</span>
-                <span class="dinamica-nome" id="val-bar-1">-</span>
-            </div>
-            <div class="dinamica-item">
-                <span class="dinamica-cargo cargo-anjo" id="lbl-bar-2">-</span>
-                <span class="dinamica-nome" id="val-bar-2">-</span>
-            </div>
-            <div class="dinamica-item">
-                <span class="dinamica-cargo cargo-monstro" id="lbl-bar-3">-</span>
-                <span class="dinamica-nome" id="val-bar-3">-</span>
-            </div>
-            <div class="dinamica-item">
-                <span class="dinamica-cargo cargo-imune" id="lbl-bar-4">-</span>
-                <span class="dinamica-nome" id="val-bar-4">-</span>
-            </div>
+        <!-- PAINEL EXPANSÍVEL (CASA BBB) -->
+        <div class="painel-casa" id="painel-casa">
+            <div class="casa-grid" id="lista-casa"></div>
         </div>
+
+        <!-- GRID DE CARDS CENTRAIS (BBB & COPA) -->
+        <div class="paredao-grid triplo" id="paredao-container"></div>
+
+        <!-- TABELA ESTILO TV GLOBO (APURAÇÃO CARNAVAL) -->
+        <div class="carnaval-globo-wrapper" id="carnaval-globo-container" style="display: none;"></div>
 
         <!-- BARRA FIXA DA REPESCAGEM (MODO COPA) -->
         <div class="repescagem-bar" id="repescagem-bar" style="display: none;">
             <div class="repescagem-titulo" id="rep-titulo">PLAYOFFS • REPESCAGEM MUNDIAL</div>
             <div class="repescagem-grid" id="rep-lista"></div>
         </div>
-        
-        <div id="painel-casa" class="painel-casa">
-            <div id="lista-casa" class="grid-participantes-casa"></div>
+
+        <!-- BARRA INFERIOR EDITÁVEL (BBB) -->
+        <div class="dinamica-bar" id="dinamica-bar">
+            <div class="dinamica-item">
+                <span class="dinamica-label" id="lbl-bar-1">INFO 1</span>
+                <span class="dinamica-valor" id="val-bar-1">-</span>
+            </div>
+            <div class="dinamica-item">
+                <span class="dinamica-label" id="lbl-bar-2">INFO 2</span>
+                <span class="dinamica-valor" id="val-bar-2">-</span>
+            </div>
+            <div class="dinamica-item">
+                <span class="dinamica-label" id="lbl-bar-3">INFO 3</span>
+                <span class="dinamica-valor" id="val-bar-3">-</span>
+            </div>
+            <div class="dinamica-item">
+                <span class="dinamica-label" id="lbl-bar-4">INFO 4</span>
+                <span class="dinamica-valor" id="val-bar-4">-</span>
+            </div>
+        </div>
+
+        <!-- CAMADA DE ANIMAÇÃO DE ALERTAS (6s) -->
+        <div class="tela-anim" id="camada-animacao">
+            <img id="img-anim" src="" alt="" onerror="this.style.display='none'">
+            <div class="texto-anim" id="texto-anim">ALERTA</div>
         </div>
     </div>
 
     <script src="script.js"></script>
 </body>
-
 </html>
