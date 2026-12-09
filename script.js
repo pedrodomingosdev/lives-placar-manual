@@ -2,6 +2,7 @@ const FALLBACK_FOTO = "https://abs.twimg.com/sticky/default_profile_images/defau
 let ultimoAlertaId = null;
 let ultimaEscolaScrollada = null;
 
+
 // =========================================================================
 // REPESCAGEM COPA 2027 (EDITE AQUI QUANDO SAIR O RESULTADO)
 // =========================================================================
@@ -519,7 +520,7 @@ function renderizarEscolasCarnaval() {
 
         const inputsHtml = [0, 1, 2, 3].map(jIdx => {
             const v = (notasQ[jIdx] !== null && notasQ[jIdx] !== undefined) ? notasQ[jIdx] : '';
-            return `<input type="text" inputmode="decimal" id="nota-esc-${idx}-j-${jIdx}" placeholder="J${jIdx+1}" value="${v}" onfocus="this.select()" onkeydown="aoTeclarNotaCarnaval(event, ${idx}, ${jIdx})" oninput="atualizarNotaJurado('${nome}', ${jIdx}, this.value)">`;
+            return `<input type="text" inputmode="decimal" id="nota-esc-${idx}-j-${jIdx}" placeholder="J${jIdx + 1}" value="${v}" onfocus="this.select()" onkeydown="aoTeclarNotaCarnaval(event, ${idx}, ${jIdx})" oninput="atualizarNotaJurado('${nome}', ${jIdx}, this.value)">`;
         }).join('');
 
         return `
@@ -638,8 +639,8 @@ function carregarNoFormulario() {
 
         const barra = dados.barra || cfg.padrao.barra;
         for (let i = 0; i < 4; i++) {
-            document.getElementById(`lbl-b${i+1}`).value = barra[i]?.label || "";
-            document.getElementById(`val-b${i+1}`).value = barra[i]?.valor || "";
+            document.getElementById(`lbl-b${i + 1}`).value = barra[i]?.label || "";
+            document.getElementById(`val-b${i + 1}`).value = barra[i]?.valor || "";
         }
 
         itens = (dados.itens || []).map(p => ({
@@ -697,7 +698,7 @@ function renderizarItensForm() {
 
     if (modoAtual === 'copa') {
         document.getElementById('sec-participantes-titulo').innerText = `Seleções do Grupo ${grupoAtualCopa}`;
-        
+
         const estadoCopa = obterEstadoCopa();
         const paisesAlocados = {};
         GRUPOS_LETRAS.forEach(letra => {
@@ -735,7 +736,7 @@ function renderizarItensForm() {
                     const grupoJaEscolhido = paisesAlocados[pais.nome];
                     const textoExtra = grupoJaEscolhido ? ` — [Já no Grupo ${grupoJaEscolhido}]` : ` (${pais.conf})`;
                     const disabledAttr = grupoJaEscolhido ? 'disabled style="color:#64748b;"' : '';
-                    
+
                     return `<option value="${pais.nome}" ${p.nome === pais.nome ? 'selected' : ''} ${disabledAttr}>${pais.nome}${textoExtra}</option>`;
                 })
                 .join('');
@@ -1066,7 +1067,7 @@ function carregarEstado() {
     try {
         const salvo = localStorage.getItem('placar_universal_ativo');
         if (salvo) return JSON.parse(salvo);
-    } catch (e) {}
+    } catch (e) { }
     return {
         modo: 'bbb',
         tema: 'bbb',
@@ -1114,8 +1115,8 @@ function renderizar() {
     dinBar.style.display = dados.mostrarDinamica ? 'grid' : 'none';
     const barra = dados.barra || [];
     for (let i = 0; i < 4; i++) {
-        document.getElementById(`lbl-bar-${i+1}`).innerText = barra[i]?.label || "";
-        document.getElementById(`val-bar-${i+1}`).innerText = barra[i]?.valor || "-";
+        document.getElementById(`lbl-bar-${i + 1}`).innerText = barra[i]?.label || "";
+        document.getElementById(`val-bar-${i + 1}`).innerText = barra[i]?.valor || "-";
     }
 
     // Barra fixa da Repescagem (apenas no Modo Copa)
@@ -1275,7 +1276,7 @@ function renderizar() {
         const lista = dados.itens || [];
         container.className = 'paredao-grid ' + (
             lista.length === 2 ? 'duplo' :
-            lista.length === 4 ? 'quadruplo' : 'triplo'
+                lista.length === 4 ? 'quadruplo' : 'triplo'
         );
 
         const maxPct = Math.max(...lista.map(p => parseFloat(p.pct) || 0));
@@ -1447,6 +1448,8 @@ if (document.getElementById('card-principal')) {
             if (item.kind === 'file' && item.type.startsWith('image/')) {
                 cardPrincipal.style.display = 'none';
                 mediaShowcase.innerHTML = `<img src="${URL.createObjectURL(item.getAsFile())}">`;
+                const corBordaTema = getComputedStyle(cardPrincipal).getPropertyValue('--cor-primaria').trim() || '#9333ea';
+                mediaShowcase.style.borderColor = corBordaTema;
                 mediaShowcase.classList.add('show');
                 break;
             }
