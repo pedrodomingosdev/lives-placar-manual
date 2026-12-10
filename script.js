@@ -11,17 +11,17 @@ const DADOS_REPESCAGEM = {
     "titulo": "PLAYOFFS • REPESCAGEM MUNDIAL",
     "vagas": [
         {
-            "nome": "Repescagem A",
+            "nome": "Refrescagem 1",
             "time1": "Áustria", "flag1": "https://flagcdn.com/w40/at.png",
-            "time2": "África do Sul", "flag2": "https://flagcdn.com/w40/za.png"
-        },
-        {
-            "nome": "Repescagem B",
-            "time1": "Venezuela", "flag1": "https://flagcdn.com/w40/ve.png",
             "time2": "El Salvador", "flag2": "https://flagcdn.com/w40/sv.png"
         },
         {
-            "nome": "Repescagem C",
+            "nome": "Refrescagem 2",
+            "time1": "Venezuela", "flag1": "https://flagcdn.com/w40/ve.png",
+            "time2": "África do Sul", "flag2": "https://flagcdn.com/w40/za.png"
+        },
+        {
+            "nome": "Refrescagem 3",
             "time1": "Haiti", "flag1": "https://flagcdn.com/w40/ht.png",
             "time2": "Gana", "flag2": "https://flagcdn.com/w40/gh.png"
         }
@@ -136,9 +136,9 @@ const POTES_COPA = {
         { nome: "Marrocos", foto: "https://flagcdn.com/w160/ma.png", conf: "CAF" },
         { nome: "Argélia", foto: "https://flagcdn.com/w160/dz.png", conf: "CAF" },
         { nome: "Malawi", foto: "https://flagcdn.com/w160/mw.png", conf: "CAF" },
-        { nome: "Vencedor Playoff A", foto: "https://flagcdn.com/w160/un.png", conf: "FIFA Play-off" },
-        { nome: "Vencedor Playoff B", foto: "https://flagcdn.com/w160/un.png", conf: "FIFA Play-off" },
-        { nome: "Vencedor Playoff C", foto: "https://flagcdn.com/w160/un.png", conf: "FIFA Play-off" }
+        { nome: "Refrescagem 1", foto: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Flag_of_FIFA.svg/330px-Flag_of_FIFA.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail", conf: "FIFA Play-off" },
+        { nome: "Refrescagem 2", foto: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Flag_of_FIFA.svg/330px-Flag_of_FIFA.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail", conf: "FIFA Play-off" },
+        { nome: "Refrescagem 3", foto: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Flag_of_FIFA.svg/330px-Flag_of_FIFA.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail", conf: "FIFA Play-off" }
     ]
 };
 
