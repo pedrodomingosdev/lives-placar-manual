@@ -304,6 +304,41 @@ function calcularTotalGeralEscola(matriz9x4, aplicarDescarte) {
     return total;
 }
 
+function obterNotasValidasArray(notas4, aplicarDescarte) {
+    const validas = notas4
+        .map((val, idx) => ({ val, idx }))
+        .filter(item => item.val !== null && !isNaN(item.val));
+
+    if (validas.length === 0) return [];
+
+    let indiceDescartado = null;
+    if (aplicarDescarte && validas.length === 4) {
+        let menorObj = validas[0];
+        for (let i = 1; i < validas.length; i++) {
+            if (validas[i].val < menorObj.val) {
+                menorObj = validas[i];
+            }
+        }
+        indiceDescartado = menorObj.idx;
+    }
+
+    return validas
+        .filter(item => item.idx !== indiceDescartado)
+        .map(item => item.val);
+}
+
+function calcularSomaDescartesEscola(matriz9x4) {
+    let somaDescartes = 0;
+    for (let q = 0; q < 9; q++) {
+        const notasQ = matriz9x4[q] || [null, null, null, null];
+        const res = calcularResumoQuesito(notasQ, true);
+        if (res.indiceDescartado !== null && notasQ[res.indiceDescartado] !== null) {
+            somaDescartes += notasQ[res.indiceDescartado];
+        }
+    }
+    return somaDescartes;
+}
+
 function selecionarCidadeCarnaval(cid) {
     cidadeCarnaval = cid;
     localStorage.setItem('carnaval_cidade_ativa', cid);
@@ -930,36 +965,67 @@ function salvarDados(alertaExtra = null) {
             };
         });
 
-        // Lista ORDENADA POR PONTOS (apenas para a tela de Classificação Geral)
-       // Lista ORDENADA POR PONTOS + DESEMPATE OFICIAL (Ordem inversa dos quesitos)
+        // Lista ORDENADA POR PONTOS + DESEMPATE OFICIAL (SP vs RJ)
         const rankingOrdenado = [...ordemDesfileLista].sort((a, b) => {
+            // 1. Pontuação Total Geral (com descarte)
             if (Math.abs(b.totalGeral - a.totalGeral) > 0.001) {
                 return b.totalGeral - a.totalGeral;
             }
 
-            // Critério oficial: compara quesito por quesito de trás para frente (do 9º ao 1º)
             const matA = estadoCarnaval[a.nome] || [];
             const matB = estadoCarnaval[b.nome] || [];
 
-            for (let q = 8; q >= 0; q--) {
-                const resA = calcularResumoQuesito(matA[q] || [null, null, null, null], usarDescarte);
-                const resB = calcularResumoQuesito(matB[q] || [null, null, null, null], usarDescarte);
-
-                if (Math.abs(resB.somaQuesito - resA.somaQuesito) > 0.001) {
-                    return resB.somaQuesito - resA.somaQuesito;
+            if (cidadeCarnaval === 'sp') {
+                // REGULAMENTO SÃO PAULO (LIGA-SP)
+                // a) Contabiliza todas as notas descartadas de todos os quesitos
+                if (usarDescarte) {
+                    const descA = calcularSomaDescartesEscola(matA);
+                    const descB = calcularSomaDescartesEscola(matB);
+                    if (Math.abs(descB - descA) > 0.001) {
+                        return descB - descA;
+                    }
+                }
+                // b) Notas dos quesitos específicos na ordem inversa da leitura (9º ao 1º)
+                for (let q = 8; q >= 0; q--) {
+                    const somaA = calcularResumoQuesito(matA[q] || [null, null, null, null], false).somaQuesito;
+                    const somaB = calcularResumoQuesito(matB[q] || [null, null, null, null], false).somaQuesito;
+                    if (Math.abs(somaB - somaA) > 0.001) {
+                        return somaB - somaA;
+                    }
+                }
+            } else {
+                // REGULAMENTO RIO DE JANEIRO (LIESA - Arts. 36 e 37)
+                // I - Somatório das 3 notas válidas de cada quesito na ordem inversa (9º ao 1º)
+                for (let q = 8; q >= 0; q--) {
+                    const valA = calcularResumoQuesito(matA[q] || [null, null, null, null], usarDescarte).somaQuesito;
+                    const valB = calcularResumoQuesito(matB[q] || [null, null, null, null], usarDescarte).somaQuesito;
+                    if (Math.abs(valB - valA) > 0.001) {
+                        return valB - valA;
+                    }
                 }
 
-                // Se empatar nas notas válidas do quesito, compara a soma total incluindo o descarte
-                const brutoA = calcularResumoQuesito(matA[q] || [null, null, null, null], false).somaQuesito;
-                const brutoB = calcularResumoQuesito(matB[q] || [null, null, null, null], false).somaQuesito;
-                if (Math.abs(brutoB - brutoA) > 0.001) {
-                    return brutoB - brutoA;
+                // II e III - Quantidade de notas válidas 10, depois 9.9, 9.8... até 0.0
+                const todasValidasA = [];
+                const todasValidasB = [];
+                for (let q = 0; q < 9; q++) {
+                    todasValidasA.push(...obterNotasValidasArray(matA[q] || [null, null, null, null], usarDescarte));
+                    todasValidasB.push(...obterNotasValidasArray(matB[q] || [null, null, null, null], usarDescarte));
+                }
+
+                for (let notaAlvo = 100; notaAlvo >= 0; notaAlvo--) {
+                    const valorNota = notaAlvo / 10;
+                    const qtdA = todasValidasA.filter(n => Math.abs(n - valorNota) < 0.01).length;
+                    const qtdB = todasValidasB.filter(n => Math.abs(n - valorNota) < 0.01).length;
+                    if (qtdB !== qtdA) {
+                        return qtdB - qtdA;
+                    }
                 }
             }
 
             return a.ordemDesfile - b.ordemDesfile;
         });
 
+        
         const payloadCarnaval = {
             modo: 'carnaval',
             tema: 'carnaval',
