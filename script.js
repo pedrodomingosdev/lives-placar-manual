@@ -1274,7 +1274,6 @@ function renderizar() {
                     <span style="text-align:center;">TOTAL GERAL</span>
                 </div>`;
 
-           const esc0 = cData.ranking[0];
 
             const rowsHtml = cData.ranking.map((esc, idx) => {
                 const pos = esc.empatadaLider ? 1 : (idx + 1);
