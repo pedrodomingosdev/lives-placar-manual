@@ -948,6 +948,8 @@ function salvarDados(alertaExtra = null) {
         const usarDescarte = document.getElementById('chk-descarte-carnaval')?.checked !== false;
         const nomeQuesitoAtual = cfgCidade.quesitos[quesitoCarnavalIdx] || "Apuração";
 
+        
+
         // Lista na ORDEM DE DESFILE (para lançar notas sem as linhas ficarem pulando)
         const ordemDesfileLista = cfgCidade.escolas.map((nome, ordemDesfile) => {
             const matriz = estadoCarnaval[nome] || Array.from({ length: 9 }, () => [null, null, null, null]);
@@ -965,8 +967,7 @@ function salvarDados(alertaExtra = null) {
             };
         });
 
-        // Lista ORDENADA POR PONTOS + DESEMPATE OFICIAL (SP vs RJ)
-        const rankingOrdenado = [...ordemDesfileLista].sort((a, b) => {
+        function compararEscolasOficial(a, b) {
             // 1. Pontuação Total Geral (com descarte)
             if (Math.abs(b.totalGeral - a.totalGeral) > 0.001) {
                 return b.totalGeral - a.totalGeral;
@@ -977,7 +978,6 @@ function salvarDados(alertaExtra = null) {
 
             if (cidadeCarnaval === 'sp') {
                 // REGULAMENTO SÃO PAULO (LIGA-SP)
-                // a) Contabiliza todas as notas descartadas de todos os quesitos
                 if (usarDescarte) {
                     const descA = calcularSomaDescartesEscola(matA);
                     const descB = calcularSomaDescartesEscola(matB);
@@ -985,7 +985,6 @@ function salvarDados(alertaExtra = null) {
                         return descB - descA;
                     }
                 }
-                // b) Notas dos quesitos específicos na ordem inversa da leitura (9º ao 1º)
                 for (let q = 8; q >= 0; q--) {
                     const somaA = calcularResumoQuesito(matA[q] || [null, null, null, null], false).somaQuesito;
                     const somaB = calcularResumoQuesito(matB[q] || [null, null, null, null], false).somaQuesito;
@@ -995,7 +994,6 @@ function salvarDados(alertaExtra = null) {
                 }
             } else {
                 // REGULAMENTO RIO DE JANEIRO (LIESA - Arts. 36 e 37)
-                // I - Somatório das 3 notas válidas de cada quesito na ordem inversa (9º ao 1º)
                 for (let q = 8; q >= 0; q--) {
                     const valA = calcularResumoQuesito(matA[q] || [null, null, null, null], usarDescarte).somaQuesito;
                     const valB = calcularResumoQuesito(matB[q] || [null, null, null, null], usarDescarte).somaQuesito;
@@ -1004,7 +1002,6 @@ function salvarDados(alertaExtra = null) {
                     }
                 }
 
-                // II e III - Quantidade de notas válidas 10, depois 9.9, 9.8... até 0.0
                 const todasValidasA = [];
                 const todasValidasB = [];
                 for (let q = 0; q < 9; q++) {
@@ -1022,9 +1019,19 @@ function salvarDados(alertaExtra = null) {
                 }
             }
 
-            return a.ordemDesfile - b.ordemDesfile;
-        });
+            return 0; // Empate absoluto em todos os critérios
+        }
 
+        // Ordena usando o critério oficial (e usa ordem de desfile apenas como desempate visual)
+        const rankingOrdenado = [...ordemDesfileLista]
+            .sort((a, b) => {
+                const diff = compararEscolasOficial(a, b);
+                return diff !== 0 ? diff : (a.ordemDesfile - b.ordemDesfile);
+            })
+            .map((esc, idx, arr) => ({
+                ...esc,
+                empatadaLider: idx > 0 && esc.totalGeral > 0 && compararEscolasOficial(arr[0], esc) === 0
+            }));
         
         const payloadCarnaval = {
             modo: 'carnaval',
@@ -1267,12 +1274,14 @@ function renderizar() {
                     <span style="text-align:center;">TOTAL GERAL</span>
                 </div>`;
 
+           const esc0 = cData.ranking[0];
+
             const rowsHtml = cData.ranking.map((esc, idx) => {
-                const pos = idx + 1;
+                const pos = esc.empatadaLider ? 1 : (idx + 1);
                 const temPontos = esc.totalGeral > 0;
                 const isLider = temPontos && pos === 1;
                 const isCampeas = temPontos && pos <= cData.campeas;
-                const isRebaixada = temPontos && pos > totalEscolas - cData.rebaixadas;
+                const isRebaixada = temPontos && (idx + 1) > totalEscolas - cData.rebaixadas;
 
                 let situacao = 'GRUPO ESPECIAL';
                 if (isLider) situacao = '👑 CAMPEÃ / LÍDER';
