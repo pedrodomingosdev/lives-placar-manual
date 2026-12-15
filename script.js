@@ -931,8 +931,32 @@ function salvarDados(alertaExtra = null) {
         });
 
         // Lista ORDENADA POR PONTOS (apenas para a tela de Classificação Geral)
+       // Lista ORDENADA POR PONTOS + DESEMPATE OFICIAL (Ordem inversa dos quesitos)
         const rankingOrdenado = [...ordemDesfileLista].sort((a, b) => {
-            if (Math.abs(b.totalGeral - a.totalGeral) > 0.001) return b.totalGeral - a.totalGeral;
+            if (Math.abs(b.totalGeral - a.totalGeral) > 0.001) {
+                return b.totalGeral - a.totalGeral;
+            }
+
+            // Critério oficial: compara quesito por quesito de trás para frente (do 9º ao 1º)
+            const matA = estadoCarnaval[a.nome] || [];
+            const matB = estadoCarnaval[b.nome] || [];
+
+            for (let q = 8; q >= 0; q--) {
+                const resA = calcularResumoQuesito(matA[q] || [null, null, null, null], usarDescarte);
+                const resB = calcularResumoQuesito(matB[q] || [null, null, null, null], usarDescarte);
+
+                if (Math.abs(resB.somaQuesito - resA.somaQuesito) > 0.001) {
+                    return resB.somaQuesito - resA.somaQuesito;
+                }
+
+                // Se empatar nas notas válidas do quesito, compara a soma total incluindo o descarte
+                const brutoA = calcularResumoQuesito(matA[q] || [null, null, null, null], false).somaQuesito;
+                const brutoB = calcularResumoQuesito(matB[q] || [null, null, null, null], false).somaQuesito;
+                if (Math.abs(brutoB - brutoA) > 0.001) {
+                    return brutoB - brutoA;
+                }
+            }
+
             return a.ordemDesfile - b.ordemDesfile;
         });
 
